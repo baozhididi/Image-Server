@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -39,6 +39,7 @@ Image Server 把 NAS 上的一个图片目录变成一个小图库：一个端�
 - 三档显示密度（大图 / 中图 / 列表）
 - 日间 / 夜间 / 自动 三态主题
 - 可查看并复制公网 / 内网基地址，复制单张图片的引用链接
+- 设置页：图片数、回收站、占用、最近更新、其他文件和版本号
 - 移动端自适应
 
 **回收站**

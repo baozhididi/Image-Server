@@ -1,13 +1,13 @@
 appname               = com.image.server
-version               = 1.0.1
+version               = 1.0.2
 display_name          = Image Server
 desc                  = 自托管图片库与本地管理面板，原生运行。支持图片浏览、搜索、上传、改名和删除，并提供静态图库直链访问。
 platform              = x86
 source                = thirdparty
 maintainer            = TAKEO
-maintainer_url        = https://github.com/baozhididi
+maintainer_url        = https://github.com/baozhididi/Image-Server
 distributor           = TAKEO
-distributor_url       = https://github.com/baozhididi
+distributor_url       = https://github.com/baozhididi/Image-Server
 desktop_uidir         = ui
 desktop_applaunchname = com.image.server.main
 os_min_version        = 1.2.1200

@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -39,6 +39,7 @@ Image Server は NAS 上の画像フォルダを小さな画像ライブラリ�
 - 3 段階の表示密度（大 / 中 / リスト）
 - ライト / ダーク / 自動 の 3 テーマ
 - 公開 / LAN のベースアドレスを確認・コピー、画像の参照リンクをコピー
+- 設定ページ：画像数、ごみ箱、使用容量、最終更新、その他のファイル、バージョン
 - モバイル対応レイアウト
 
 **ごみ箱**

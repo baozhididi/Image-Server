@@ -278,6 +278,8 @@ class PanelHandler(Base):
             return self._file("index.html")
         if path in ("/trash", "/trash/"):
             return self._file("trash.html")
+        if path in ("/settings", "/settings/"):
+            return self._file("settings.html")
         if path in ("/logo.png", "/favicon.ico", "/apple-touch-icon.png"):
             with open(os.path.join(BASE_DIR, "logo.png"), "rb") as f:
                 return self._send(200, f.read(), "image/png",

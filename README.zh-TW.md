@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -39,6 +39,7 @@ Image Server 把 NAS 上的一個圖片目錄變成小型圖庫：一個埠號�
 - 三檔顯示密度（大圖 / 中圖 / 列表）
 - 日間 / 夜間 / 自動 三態主題
 - 可檢視並複製公網 / 區網基地址，複製單張圖片的引用連結
+- 設定頁：圖片數、資源回收筒、佔用、最近更新、其他檔案與版本號
 - 行動裝置自適應
 
 **資源回收筒**
