@@ -102,9 +102,9 @@ x86/
 
 **App Center**: once listed, search for “Image Server” and install.
 
-**Manual install**:
+**Manual install**: download the `.fpk` for your architecture from [Releases](https://github.com/baozhididi/Image-Server/releases) first.
 
-1. fnOS App Center → manual install, pick the `.fpk` for your architecture
+1. fnOS App Center → manual install, pick the downloaded `.fpk`
 2. In the wizard fill in the gallery port (default `28577`), panel port (default `28578`), gallery directory (empty means `Image` under the app data dir) and an optional public domain
 3. Open the icon on the desktop to reach the panel, or open the panel port directly
 
