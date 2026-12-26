@@ -1,0 +1,85 @@
+[
+  {
+    "stepTitle": "端口设置",
+    "items": [
+      {
+        "type": "text",
+        "field": "wizard_gallery_port",
+        "label": "图库端口",
+        "initValue": "28577",
+        "rules": [
+          {
+            "required": true,
+            "message": "请填写图库端口"
+          },
+          {
+            "pattern": "^[0-9]+$",
+            "message": "端口只能是数字"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_panel_port",
+        "label": "管理面板端口",
+        "initValue": "28578",
+        "rules": [
+          {
+            "required": true,
+            "message": "请填写管理面板端口"
+          },
+          {
+            "pattern": "^[0-9]+$",
+            "message": "端口只能是数字"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "两个端口不能相同，也不能被其他程序占用。装好后可在应用设置里继续修改。"
+      }
+    ]
+  },
+  {
+    "stepTitle": "图库目录",
+    "items": [
+      {
+        "type": "text",
+        "field": "wizard_gallery_dir",
+        "label": "图库目录",
+        "initValue": "",
+        "rules": [
+          {
+            "required": false,
+            "message": ""
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "填 NAS 上已有的图片目录绝对路径（如 /vol1/1000/Image），留空则使用应用数据目录下的 Image 文件夹。该目录需要让应用用户可读写，上传和删除才能生效。"
+      }
+    ]
+  },
+  {
+    "stepTitle": "公网访问（可选）",
+    "items": [
+      {
+        "type": "text",
+        "field": "wizard_public_domain",
+        "label": "Cloudflare Tunnel",
+        "initValue": "",
+        "rules": [
+          {
+            "required": false,
+            "message": ""
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "填你解析到这台 NAS 的域名（如 image.example.com），用于面板里「复制公网链接」。建议搭配应用商店的 Cloudflare Tunnel 应用使用：在 Cloudflare 后台把该域名指向本机图库端口即可。留空则公网链接用当前访问地址。"
+      }
+    ]
+  }
+]

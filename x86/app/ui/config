@@ -1,0 +1,14 @@
+{
+    ".url": {
+        "com.image.server.main": {
+            "title": "Image Server",
+            "icon": "images/icon_{0}.png",
+            "type": "iframe",
+            "protocol": "",
+            "gatewayPrefix": "/app/com-image-server",
+            "gatewaySocket": "app.sock",
+            "url": "/app/com-image-server",
+            "allUsers": false
+        }
+    }
+}

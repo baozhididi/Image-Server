@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-mode="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b0e">
+<link rel="icon" type="image/png" href="__BASE__/logo.png">
+<link rel="apple-touch-icon" href="__BASE__/logo.png">
+<title>回收站 · Image Server</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#090b0e; --bg2:#0d1116; --panel:#12161b; --panel2:#171d24; --line:#1f2731;
+    --line2:#171e26; --hover:#151c24; --input:#0c1115;
+    --txt:#e9eef4; --dim:#8a98a8; --dim2:#63707f;
+    --acc:#34d399; --acc2:#38bdf8; --err:#f87171;
+    --hdr:rgba(9,11,14,.78); --toastbg:#182029; --toastbd:#2b3743;
+    --errbg:rgba(248,113,113,.12); --errbd:rgba(248,113,113,.35);
+    --thumb:#0e1318;
+  }
+  html[data-theme="light"]{
+    color-scheme: light;
+    --bg:#f1f4f8; --bg2:#e9eef5; --panel:#ffffff; --panel2:#f5f8fb; --line:#dfe6ee;
+    --line2:#eef2f7; --hover:#f7fafc; --input:#f8fafc;
+    --txt:#0e1620; --dim:#5f6e7f; --dim2:#8a98a8;
+    --acc:#059669; --acc2:#0284c7; --err:#dc2626;
+    --hdr:rgba(241,244,248,.82); --toastbg:#ffffff; --toastbd:#d9e1ea;
+    --errbg:rgba(220,38,38,.08); --errbd:rgba(220,38,38,.25);
+    --thumb:#f4f7fa;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+    transition:background .25s,color .25s;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);
+    padding:8px 12px;border-radius:11px;cursor:pointer;transition:background .15s,border-color .15s,transform .08s}
+  button:hover{background:var(--hover);border-color:#2c3947}
+  html[data-theme="light"] button:hover{border-color:#c9d5e2}
+  button:active{transform:translateY(1px)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+  button.mini{font-size:12px;padding:5px 10px;border-radius:9px}
+  button.mini.danger{color:var(--err);border-color:var(--errbd);background:var(--errbg)}
+  button.mini.danger:hover{background:rgba(248,113,113,.2)}
+  button.danger{background:linear-gradient(180deg,#f87171,#ef4444);border-color:#dc2626;color:#fff;font-weight:650}
+  button.danger:hover{background:linear-gradient(180deg,#fca5a5,#f87171)}
+  button.icon{padding:0;width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
+  button.icon.bluehover:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12)}
+  button.bluehover:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12)}
+  button.modalx{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--dim2);font-size:22px;line-height:1;padding:0;width:28px;height:28px;border-radius:8px}
+  button.modalx:hover{color:#fff;background:linear-gradient(180deg,#f87171,#ef4444);border-color:#dc2626}
+  .pvbox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:900px;width:100%;
+    max-height:88vh;overflow:auto;padding:16px}
+  .pvbox img{width:100%;max-height:62vh;object-fit:contain;background:var(--thumb);border-radius:12px;display:block}
+  .pvname{font-weight:650;font-size:14px;word-break:break-all;padding-right:36px;margin-bottom:10px}
+  .grow{flex:1}
+
+  header{position:sticky;top:0;z-index:20;background:var(--hdr);
+    backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);
+    border-bottom:1px solid var(--line)}
+  .hwrap{max-width:1240px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#38bdf8,#6366f1);color:#04121f;flex:0 0 auto;
+    box-shadow:0 6px 18px rgba(56,189,248,.25), 0 0 0 1px rgba(255,255,255,.08) inset;overflow:hidden}
+  .logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .brand h1{font-size:15.5px;margin:0;font-weight:650;letter-spacing:.2px;white-space:nowrap}
+  .brand .sub{font-size:11.5px;color:var(--dim2);margin-top:-1px;white-space:nowrap}
+  main{max-width:1240px;margin:0 auto;padding:20px 18px 60px}
+  .bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .bar h2{font-size:16px;margin:0;font-weight:650}
+  .bar .cnt{font-size:12px;color:var(--dim2)}
+  .list{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .trow{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line2)}
+  .trow:last-child{border-bottom:0}
+  .trow:hover{background:var(--hover)}
+  .tthumb{width:56px;height:56px;flex:0 0 auto;border-radius:10px;background:var(--thumb);
+    border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
+  .tthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .tthumb .text{font-size:10px;color:var(--dim2);letter-spacing:.4px}
+  .trow .tname{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .trow .tmeta{font-size:11.5px;color:var(--dim2);white-space:nowrap}
+  .empty{padding:40px 16px;color:var(--dim2);font-size:13px;text-align:center}
+  input[type=checkbox]{appearance:none;width:18px;height:18px;border:1.5px solid #3b4756;
+    border-radius:7px;background:var(--input);cursor:pointer;flex:0 0 auto;position:relative;margin:0;
+    transition:background .16s,border-color .16s,box-shadow .16s}
+  input[type=checkbox]:hover{border-color:#54677d}
+  html[data-theme="light"] input[type=checkbox]{border-color:#c3cfdb}
+  input[type=checkbox]:checked{background:transparent;border-color:var(--acc);box-shadow:0 0 0 3px rgba(52,211,153,.14)}
+  input[type=checkbox]:checked::after{content:"";position:absolute;inset:0;background:currentColor;color:var(--acc);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E") center/13px 13px no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E") center/13px 13px no-repeat}
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:60;
+    display:none;align-items:center;justify-content:center;padding:24px}
+  .mask.show{display:flex}
+  .confirm-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:340px;width:100%;
+    text-align:center;padding:20px}
+  .confirm-title{font-size:15px;font-weight:650;margin-bottom:8px}
+  .confirm-desc{font-size:13px;color:var(--dim);line-height:1.6;margin-bottom:16px}
+  .confirm-actions{display:flex;gap:10px;justify-content:center}
+  .confirm-actions button{flex:1;padding:9px 0;border-radius:11px;font-size:13.5px}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;
+    background:var(--toastbg);border:1px solid var(--toastbd);color:var(--txt);padding:10px 16px;border-radius:13px;
+    font-size:13.5px;transition:opacity .22s,transform .22s;pointer-events:none;z-index:80;max-width:90vw;text-align:center;
+    box-shadow:0 14px 44px rgba(0,0,0,.35)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:560px){
+    .hwrap{padding:9px 12px;gap:8px}.brand .sub{display:none}
+    main{padding:14px 12px 50px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <button class="icon bluehover" id="backBtn" title="返回" aria-label="返回">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </button>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><img src="__BASE__/logo.png" alt=""></div>
+      <div>
+        <h1>回收站</h1>
+        <div class="sub">Image Server</div>
+      </div>
+    </div>
+    <span class="grow"></span>
+    <span class="cnt" id="trCount"></span>
+    <button class="mini bluehover" id="trSelAll">全选</button>
+    <button class="mini danger" id="trClear">删除</button>
+  </div>
+</header>
+
+<main>
+  <div class="list" id="trList"></div>
+</main>
+
+<div class="mask" id="confirmMask">
+  <div class="confirm-box">
+    <div class="confirm-title" id="cfTitle">确认</div>
+    <div class="confirm-desc" id="cfDesc"></div>
+    <div class="confirm-actions">
+      <button id="cfCancel" class="bluehover">取消</button>
+      <button class="danger" id="cfOk">确认</button>
+    </div>
+  </div>
+</div>
+<div class="mask" id="pvMask">
+  <div class="pvbox">
+    <button class="modalx" id="pvX" title="关闭" aria-label="关闭">&times;</button>
+    <div class="pvname" id="pvName"></div>
+    <img id="pvImg" alt="">
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let items = [], sel = new Set();
+
+const THEME_KEY = "bark-theme", THEME_MODES = ["auto","light","dark"];
+const mq = window.matchMedia("(prefers-color-scheme: dark)");
+function currentMode(){ const v = localStorage.getItem(THEME_KEY); return THEME_MODES.includes(v) ? v : "auto"; }
+function applyTheme(mode){
+  const eff = mode === "auto" ? (mq.matches ? "dark" : "light") : mode;
+  document.documentElement.dataset.theme = eff;
+  document.querySelector('meta[name=theme-color]').setAttribute("content", eff === "dark" ? "#090b0e" : "#f1f4f8");
+}
+mq.addEventListener("change", () => { if(currentMode() === "auto") applyTheme("auto"); });
+applyTheme(currentMode());
+
+function toast(msg, ms = 2400){ const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"), ms); }
+function ago(ts){ if(!ts) return "—"; const d=Math.max(0,Math.floor(Date.now()/1000)-ts);
+  if(d<60) return d+" 秒前"; if(d<3600) return Math.floor(d/60)+" 分钟前";
+  if(d<86400) return Math.floor(d/3600)+" 小时前"; return Math.floor(d/86400)+" 天前"; }
+function bytes(n){ if(!n) return "0 B"; if(n<1024) return n+" B";
+  if(n<1048576) return (n/1024).toFixed(1)+" KB"; return (n/1048576).toFixed(2)+" MB"; }
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error || r.status);
+  return r.json();
+}
+
+async function load(){
+  try{
+    const d = await api("__BASE__/api/trash/list");
+    items = d.items || [];
+    const names = new Set(items.map(x => x.name));
+    for(const n of [...sel]) if(!names.has(n)) sel.delete(n);
+    $("#trCount").textContent = items.length ? `${items.length} 个 · ${bytes(d.total)}` : "";
+    render();
+  }catch(e){ toast("加载失败：" + e.message); }
+}
+
+function render(){
+  const box = $("#trList");
+  if(!items.length){
+    box.innerHTML = '<div class="empty">回收站是空的</div>';
+    $("#trSelAll").textContent = "全选";
+    return;
+  }
+  box.innerHTML = items.map(x => {
+    const ext = (x.label.match(/\.[a-zA-Z0-9]+$/) || [""])[0].slice(1).toUpperCase();
+    const thumb = /^\.(png|jpe?g|gif|webp|svg|bmp|ico|heic|avif)$/i.test(ext ? "." + ext : "")
+      ? `<img src="__BASE__/api/trash/img?name=${encodeURIComponent(x.name)}" loading="lazy" alt="">`
+      : `<span class="text">${esc(ext || "FILE")}</span>`;
+    return `<label class="trow">
+      <input type="checkbox" data-tr="${esc(x.name)}" ${sel.has(x.name) ? "checked" : ""}>
+      <span class="tthumb" data-preview="${esc(x.name)}">${thumb}</span>
+      <span class="tname" title="${esc(x.label)}">${esc(x.label)}</span>
+      <span class="tmeta">${bytes(x.size)} · ${ago(x.mtime)}</span>
+    </label>`;
+  }).join("");
+  box.querySelectorAll("[data-preview]").forEach(el => el.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    openPreview(el.dataset.preview);
+  });
+  box.querySelectorAll("[data-tr]").forEach(el => el.onchange = () => {
+    el.checked ? sel.add(el.dataset.tr) : sel.delete(el.dataset.tr);
+    updateButtons();
+  });
+  updateButtons();
+}
+
+function updateButtons(){
+  const all = items.length > 0 && sel.size === items.length;
+  $("#trSelAll").textContent = all ? "取消全选" : "全选";
+  $("#trClear").textContent = all ? "清空" : "删除";
+  $("#trClear").disabled = !items.length;
+}
+
+let cfCb = null;
+function askConfirm(title, desc, okText, cb){
+  $("#cfTitle").textContent = title;
+  $("#cfDesc").textContent = desc;
+  $("#cfOk").textContent = okText || "确认";
+  cfCb = cb;
+  $("#confirmMask").classList.add("show");
+}
+$("#cfCancel").onclick = () => { $("#confirmMask").classList.remove("show"); cfCb = null; };
+$("#confirmMask").onclick = e => { if(e.target.id === "confirmMask"){ $("#confirmMask").classList.remove("show"); cfCb = null; } };
+$("#cfOk").onclick = async () => {
+  const cb = cfCb;
+  $("#confirmMask").classList.remove("show");
+  cfCb = null;
+  if(cb) await cb();
+};
+
+$("#trSelAll").onclick = () => {
+  if(!items.length) return;
+  if(sel.size === items.length) sel.clear();
+  else items.forEach(x => sel.add(x.name));
+  render();
+};
+$("#trClear").onclick = () => {
+  if(!items.length) return toast("回收站是空的");
+  if(!sel.size) return toast("先选中要删除的文件");
+  const names = [...sel];
+  const all = sel.size === items.length;
+  askConfirm(all ? "清空回收站" : "删除文件", all ? `清空回收站里的 ${names.length} 个文件？此操作不可恢复。` : `删除选中的 ${names.length} 个文件？此操作不可恢复。`, all ? "清空" : "删除", async () => {
+    try{
+      await api("__BASE__/api/trash/clear", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({names})});
+      sel.clear();
+      toast(all ? "已清空" : "已删除");
+      load();
+    }catch(err){ toast("清空失败：" + err.message); }
+  });
+};
+function openPreview(fn){
+  const it = items.find(x => x.name === fn);
+  $("#pvName").textContent = it ? it.label : fn;
+  $("#pvImg").src = "__BASE__/api/trash/img?name=" + encodeURIComponent(fn);
+  $("#pvMask").classList.add("show");
+}
+$("#pvX").onclick = () => $("#pvMask").classList.remove("show");
+$("#pvMask").onclick = e => { if(e.target.id === "pvMask") $("#pvMask").classList.remove("show"); };
+$("#backBtn").onclick = () => { location.href = "__BASE__/"; };
+
+load();
+</script>
+</body>
+</html>
