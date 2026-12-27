@@ -40,6 +40,14 @@ load_gallery_dir() {
         GALLERY_DIR="${SAVED_GALLERY_DIR:-}"
     fi
     if [ -z "$GALLERY_DIR" ]; then
+        for p in ${TRIM_DATA_SHARE_PATHS:-}; do
+            if [ -d "$p" ]; then GALLERY_DIR="$p"; break; fi
+        done
+    fi
+    if [ -z "$GALLERY_DIR" ] && [ -d "${TRIM_APPDEST}/share/image-server" ]; then
+        GALLERY_DIR="${TRIM_APPDEST}/share/image-server"
+    fi
+    if [ -z "$GALLERY_DIR" ]; then
         GALLERY_DIR="${VAR_DIR}/Image"
     fi
     case "$GALLERY_DIR" in

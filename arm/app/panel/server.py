@@ -71,6 +71,14 @@ def lan_ip():
         return "127.0.0.1"
 
 
+def keep_owner(path):
+    try:
+        st = os.stat(CONF["gallery"])
+        os.chown(path, st.st_uid, st.st_gid)
+    except OSError:
+        pass
+
+
 def safe_name(name):
     name = (name or "").replace("\\", "/").strip()
     parts = [p for p in name.split("/") if p not in ("", ".", "..")]
@@ -283,13 +291,14 @@ class PanelHandler(Base):
                 return self._send(200, f.read(), "image/png",
                                   headers={"Cache-Control": "public, max-age=604800"})
         if path == "/api/list":
+            readable = os.path.isdir(CONF["gallery"]) and os.access(CONF["gallery"], os.R_OK | os.X_OK)
             files = list_files()
             total = sum(f["size"] for f in files)
             trash_items = list_trash()
             trash_total = sum(x["size"] for x in trash_items)
             dom = _load_domain()
             lan = f"http://{lan_ip()}:{CONF['gallery_port']}"
-            return self._send(200, {"files": files, "count": len(files), "total": total,
+            return self._send(200, {"files": files, "count": len(files), "gallery_readable": readable, "total": total,
                                     "public_base": dom or lan, "lan_base": lan,
                                     "trash_count": len(trash_items),
                                     "trash_total": trash_total,
@@ -349,6 +358,7 @@ class PanelHandler(Base):
                     i += 1
                 with open(dest, "wb") as f:
                     f.write(data)
+                keep_owner(dest)
                 saved.append(os.path.basename(dest))
             return self._send(200, {"saved": saved, "skipped": skipped})
         body = self._json()

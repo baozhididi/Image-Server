@@ -402,6 +402,7 @@ async function api(path, opts){
 async function load(){
   try{
     const d = await api("__BASE__/api/list");
+    if(d.gallery_readable === false) toast("如遇到无法读取图库数据，请检查对应的文件目录是否有给应用访问权限！");
     files = d.files || []; publicBase = d.public_base; lanBase = d.lan_base;
     publicConfigured = !!d.public_configured;
     $("#dirName").textContent = (d.gallery_name || "Image");

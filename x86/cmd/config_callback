@@ -1,2 +1,7 @@
 #!/bin/bash
+set -u
+MAIN="${TRIM_APPDEST}/cmd/main"
+[ -x "$MAIN" ] || exit 0
+"$MAIN" stop >/dev/null 2>&1 || true
+"$MAIN" start >/dev/null 2>&1 || true
 exit 0
