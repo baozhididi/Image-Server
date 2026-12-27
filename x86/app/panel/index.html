@@ -411,7 +411,7 @@ async function load(){
     $("#lnPub").hidden = !publicConfigured;
     $("#lnPubCopy").hidden = !publicConfigured;
     $("#lnPubNone").hidden = publicConfigured;
-    $("#lnEg").textContent = (publicConfigured ? publicBase : lanBase) + "/" + (files[0] ? enc(files[0].name) : "文件名.png");
+    $("#lnEg").textContent = (publicConfigured ? publicBase : lanBase) + "/文件名.png";
     const imgs = files.filter(f => f.is_img);
     const newest = files[0]?.mtime || 0;
     $("#stats").innerHTML = [
