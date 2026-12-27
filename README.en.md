@@ -56,17 +56,17 @@ Direct image link / Markdown reference
       │  HTTPS  (Cloudflare Tunnel / LAN)
       ▼
 fnOS app Image Server
-┌───────────────────────────────────────────────┐
-│  cmd/main  start/stop the panel process       │
-│                                               │
-│  app/panel/server.py (one process, two ports) │
-│    ├─ gallery port 28577  direct links + listing │
-│    ├─ panel port 28578    browse / upload / rename / delete │
-│    └─ app.sock            gateway /app/com-image-server │
-│                                               │
-│  Gallery dir (default /vol1/@appshare/image-server) │
-│  Recycle bin (TRIM_PKGVAR/trash)              │
-└───────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────┐
+│  cmd/main  start/stop the panel process                    │
+│                                                            │
+│  app/panel/server.py (one process, two ports)              │
+│    ├─ gallery port 28577  direct links + listing           │
+│    ├─ panel port 28578    browse / upload / rename / delete│
+│    └─ app.sock            gateway /app/com-image-server    │
+│                                                            │
+│  Gallery dir (default /vol1/@appshare/image-server)        │
+│  Recycle bin (TRIM_PKGVAR/trash)                           │
+└────────────────────────────────────────────────────────────┘
 ```
 
 ## Repository layout
