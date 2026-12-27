@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -39,7 +39,6 @@ Image Server 把 NAS 上的一个图片目录变成一个小图库：一个端�
 - 三档显示密度（大图 / 中图 / 列表）
 - 日间 / 夜间 / 自动 三态主题
 - 可查看并复制公网 / 内网基地址，复制单张图片的引用链接
-- 设置页：图片数、回收站、占用、最近更新、其他文件和版本号
 - 移动端自适应
 
 **回收站**
@@ -103,9 +102,9 @@ x86/
 
 **应用中心**：上架后直接搜索「Image Server」安装。
 
-**手动安装**：先从 [Releases](https://github.com/baozhididi/Image-Server/releases) 下载对应架构的 `.fpk`。
+**手动安装**：
 
-1. 在 fnOS 应用中心 → 手动安装，选择下载好的 `.fpk`
+1. 在 fnOS 应用中心 → 手动安装，选择对应架构的 `.fpk`
 2. 向导填图库端口（默认 `28577`）、面板端口（默认 `28578`）、图库目录（留空用应用数据目录下的 `Image`）和可选的公网域名
 3. 装完在桌面点图标打开面板，或直接访问面板端口
 

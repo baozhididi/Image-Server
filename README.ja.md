@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -39,7 +39,6 @@ Image Server は NAS 上の画像フォルダを小さな画像ライブラリ�
 - 3 段階の表示密度（大 / 中 / リスト）
 - ライト / ダーク / 自動 の 3 テーマ
 - 公開 / LAN のベースアドレスを確認・コピー、画像の参照リンクをコピー
-- 設定ページ：画像数、ごみ箱、使用容量、最終更新、その他のファイル、バージョン
 - モバイル対応レイアウト
 
 **ごみ箱**
@@ -103,9 +102,9 @@ x86/
 
 **アプリセンター**：公開後は「Image Server」を検索してインストール。
 
-**手動インストール**：[Releases](https://github.com/baozhididi/Image-Server/releases) からアーキテクチャに合う `.fpk` をダウンロードします。
+**手動インストール**：
 
-1. fnOS アプリセンター → 手動インストール で、ダウンロードした `.fpk` を選択
+1. fnOS アプリセンター → 手動インストール で、アーキテクチャに合う `.fpk` を選択
 2. ウィザードでギャラリーポート（既定 `28577`）、パネルポート（既定 `28578`）、ギャラリーディレクトリ（空ならアプリデータ配下の `Image`）、任意の公開ドメインを入力
 3. デスクトップのアイコンからパネルを開くか、パネルポートに直接アクセス
 

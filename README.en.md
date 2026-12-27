@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -39,7 +39,6 @@ Good for:
 - Three density levels (large / medium / list)
 - Light / dark / auto themes
 - View and copy the public / LAN base address, copy an image's reference link
-- Settings page: image count, recycle bin, storage, last update, other files and version
 - Responsive on mobile
 
 **Recycle bin**
@@ -103,9 +102,9 @@ x86/
 
 **App Center**: once listed, search for “Image Server” and install.
 
-**Manual install**: download the `.fpk` for your architecture from [Releases](https://github.com/baozhididi/Image-Server/releases) first.
+**Manual install**:
 
-1. fnOS App Center → manual install, pick the downloaded `.fpk`
+1. fnOS App Center → manual install, pick the `.fpk` for your architecture
 2. In the wizard fill in the gallery port (default `28577`), panel port (default `28578`), gallery directory (empty means `Image` under the app data dir) and an optional public domain
 3. Open the icon on the desktop to reach the panel, or open the panel port directly
 
