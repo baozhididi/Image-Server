@@ -64,7 +64,7 @@ fnOS app Image Server
 │    ├─ panel port 28578    browse / upload / rename / delete │
 │    └─ app.sock            gateway /app/com-image-server │
 │                                               │
-│  Gallery dir (default TRIM_PKGVAR/Image)     │
+│  Gallery dir (default /vol1/@appshare/image-server) │
 │  Recycle bin (TRIM_PKGVAR/trash)              │
 └───────────────────────────────────────────────┘
 ```
@@ -102,10 +102,10 @@ x86/
 
 **App Center**: once listed, search for “Image Server” and install.
 
-**Manual install**:
+**Manual install**: download the `.fpk` for your architecture from [Releases](https://github.com/baozhididi/Image-Server/releases) first.
 
 1. fnOS App Center → manual install, pick the `.fpk` for your architecture
-2. In the wizard fill in the gallery port (default `28577`), panel port (default `28578`), gallery directory (empty means `Image` under the app data dir) and an optional public domain
+2. In the wizard fill in the gallery port (default `28577`), panel port (default `28578`), gallery directory (empty uses the shared folder `/vol1/@appshare/image-server`) and an optional public domain
 3. Open the icon on the desktop to reach the panel, or open the panel port directly
 
 ## Configuration
@@ -114,10 +114,10 @@ x86/
 | --- | --- | --- |
 | Gallery port | 28577 | Port for direct image links and the directory listing |
 | Panel port | 28578 | Port for the browser admin panel |
-| Gallery directory | empty | Absolute path to the image folder; empty means `TRIM_PKGVAR/Image`. Must be readable/writable by the app user |
+| Gallery directory | empty | Absolute path to the image folder; empty uses the shared folder `/vol1/@appshare/image-server`. Must be readable/writable by the app user; if the gallery data cannot be read, check that the folder grants access to the app |
 | Public domain | empty | Used for “copy public link”; empty uses the current address |
 
-Change ports / directory / domain: run the wizard again from fnOS app settings (`wizard/config`).
+Change ports / directory / domain: run the wizard again from fnOS app settings (`wizard/config`); the app restarts automatically after saving. If a directory change does not take effect, reinstall and set the directory in the wizard.
 
 ## Development & build
 
@@ -142,7 +142,6 @@ All kept in the app's `TRIM_PKGVAR` directory (`/vol1/@appdata/com.image.server/
 
 | File | Purpose |
 | --- | --- |
-| `Image/` | Default gallery directory (elsewhere if the wizard points to another path) |
 | `trash/` | Recycle bin directory |
 | `settings.json` | Public address saved by the panel (`public_url`) |
 | `ports.conf` | Saved ports |
@@ -150,7 +149,7 @@ All kept in the app's `TRIM_PKGVAR` directory (`/vol1/@appdata/com.image.server/
 | `panel.log` | Panel log |
 | `panel.pid` | Process id |
 
-None of this data lives in the source or in the repository.
+The default gallery directory is the shared folder `/vol1/@appshare/image-server` (the system grants the app user access), outside `TRIM_PKGVAR`. None of this data lives in the source or in the repository.
 
 ## Changelog
 
