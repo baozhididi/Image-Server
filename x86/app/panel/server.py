@@ -187,6 +187,14 @@ def list_trash():
     return out
 
 
+def keep_owner(path):
+    try:
+        st = os.stat(CONF["gallery"])
+        os.chown(path, st.st_uid, st.st_gid)
+    except OSError:
+        pass
+
+
 def trash_move(src, base):
     os.makedirs(CONF["trash"], exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -291,7 +299,9 @@ class PanelHandler(Base):
             trash_total = sum(x["size"] for x in trash_items)
             dom = _load_domain()
             lan = f"http://{lan_ip()}:{CONF['gallery_port']}"
+            readable = os.path.isdir(CONF["gallery"]) and os.access(CONF["gallery"], os.R_OK | os.X_OK)
             return self._send(200, {"files": files, "count": len(files), "total": total,
+                                    "gallery_readable": readable,
                                     "public_base": dom or lan, "lan_base": lan,
                                     "trash_count": len(trash_items),
                                     "trash_total": trash_total,
@@ -351,6 +361,7 @@ class PanelHandler(Base):
                     i += 1
                 with open(dest, "wb") as f:
                     f.write(data)
+                keep_owner(dest)
                 saved.append(os.path.basename(dest))
             return self._send(200, {"saved": saved, "skipped": skipped})
         body = self._json()

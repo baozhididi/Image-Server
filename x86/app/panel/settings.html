@@ -65,6 +65,11 @@
   .stat .v small{font-size:11.5px;color:var(--dim);font-weight:400;margin-left:2px}
   .empty{padding:40px 16px;color:var(--dim2);font-size:13px;text-align:center;border:1px dashed var(--line);border-radius:16px;grid-column:1/-1}
 
+  .row-box{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+    border-radius:16px;padding:14px 16px;margin-top:12px}
+  .row-k{font-size:11px;color:var(--dim2);letter-spacing:.5px}
+  .row-v{font-size:13.5px;margin-top:2px;word-break:break-all}
+  .row-tip{font-size:12px;color:var(--dim2);margin-top:8px;line-height:1.6}
   #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;
     background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:10px 16px;border-radius:13px;
     font-size:13.5px;transition:opacity .22s,transform .22s;pointer-events:none;z-index:80;max-width:90vw;text-align:center;
@@ -96,6 +101,11 @@
 
 <main>
   <div class="grid" id="stats"></div>
+  <div class="row-box">
+    <div class="row-k">图库目录</div>
+    <div class="row-v" id="galleryDir">—</div>
+    <div class="row-tip" id="dirTip"></div>
+  </div>
 </main>
 
 <div id="toast"></div>
@@ -150,6 +160,8 @@ async function load(){
       ["loop","Image Server", "v" + (d.app_version || "1.0.0"), ""],
     ].map(([ic,k,v,u]) => `<div class="stat"><div class="ic">${svg(ICONS[ic])}</div><div style="min-width:0">
         <div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div></div>`).join("");
+    $("#galleryDir").textContent = d.gallery || "—";
+    document.getElementById("dirTip").textContent = "如遇到无法读取图库数据，请检查对应的文件目录是否有给应用访问权限！";
   }catch(e){ toast("加载失败：" + e.message); }
 }
 
