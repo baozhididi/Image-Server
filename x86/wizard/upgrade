@@ -1,5 +1,30 @@
 [
   {
+    "stepTitle": "访问密码",
+    "items": [
+      {
+        "type": "password",
+        "field": "wizard_access_password",
+        "label": "访问密码",
+        "initValue": "",
+        "rules": [
+          {
+            "required": true,
+            "message": "请设置访问密码"
+          },
+          {
+            "pattern": "^.{6,}$",
+            "message": "访问密码至少 6 位"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "用于登录管理面板和访问图库，请至少设置 6 位。忘记后可在应用设置里重新设置。"
+      }
+    ]
+  },
+  {
     "stepTitle": "端口设置",
     "items": [
       {

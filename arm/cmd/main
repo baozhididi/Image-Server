@@ -12,9 +12,12 @@ SETTINGS_JSON="${VAR_DIR}/settings.json"
 GALLERY_PORT="${wizard_gallery_port:-}"
 PANEL_PORT="${wizard_panel_port:-}"
 GALLERY_DIR="${wizard_gallery_dir:-}"
-GALLERY_DIR_SET="${wizard_gallery_dir+x}"
+GALLERY_DIR_SET=""
+[ -n "$GALLERY_DIR" ] && GALLERY_DIR_SET=1
 PUBLIC_DOMAIN="${wizard_public_domain:-}"
-PUBLIC_DOMAIN_SET="${wizard_public_domain+x}"
+PUBLIC_DOMAIN_SET=""
+[ -n "$PUBLIC_DOMAIN" ] && PUBLIC_DOMAIN_SET=1
+ACCESS_PASSWORD="${wizard_access_password:-}"
 
 load_ports() {
     if [ -z "$GALLERY_PORT" ] || [ -z "$PANEL_PORT" ]; then
@@ -112,6 +115,8 @@ start_panel() {
     IMG_PUBLIC_DOMAIN="$PUBLIC_DOMAIN" \
     IMG_PANEL_SOCKET="${TRIM_APPDEST}/app.sock" \
     IMG_GATEWAY_PREFIX="/app/com-image-server" \
+    IMG_AUTH_FILE="${VAR_DIR}/auth.json" \
+    IMG_ACCESS_PASSWORD="$ACCESS_PASSWORD" \
     APP_VERSION="${TRIM_APPVER:-}" \
     PYTHONUNBUFFERED=1 \
     nohup "$py" "${PANEL_DIR}/server.py" >> "$PANEL_LOG" 2>&1 &

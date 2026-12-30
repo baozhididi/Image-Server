@@ -325,7 +325,7 @@
       <div class="murl"><span class="lbl">公网</span><span class="none" id="lnPubNone">未配置公网信息</span><input id="lnPub" readonly hidden><button class="copyicon" data-copy="lnPub" id="lnPubCopy" hidden title="复制公网链接" aria-label="复制公网链接"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
       <div class="murl"><span class="lbl">内网</span><input id="lnLan" readonly><button class="copyicon" data-copy="lnLan" title="复制内网链接" aria-label="复制内网链接"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
     </div>
-    <p class="mhint">在路径后加上文件名，即可直接引用这张图片，例如 <code id="lnEg"></code></p>
+    <p class="mhint">链接中已包含访问令牌，请勿公开分享。在路径后加上文件名，即可直接引用这张图片，例如 <code id="lnEg"></code></p>
   </div>
 </div>
 <div class="mask" id="renameMask">
@@ -364,7 +364,7 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let files = [], publicBase = "", lanBase = "", publicConfigured = false;
+let files = [], publicBase = "", lanBase = "", publicConfigured = false, shareToken = "";
 let editMode = false, selected = new Set();
 const DENS_KEY = "img-density";
 let density = "1";
@@ -394,6 +394,7 @@ const enc = p => p.split("/").map(encodeURIComponent).join("/");
 
 async function api(path, opts){
   const r = await fetch(path, opts);
+  if(r.status === 401){ location.href = "__BASE__/login"; throw new Error("请先登录"); }
   if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error || r.status);
   return r.json();
 }
@@ -401,7 +402,11 @@ async function api(path, opts){
 async function load(){
   try{
     const d = await api("__BASE__/api/list");
-    files = d.files || []; publicBase = d.public_base; lanBase = d.lan_base;
+    files = d.files || [];
+    shareToken = d.share_token || "";
+    const suffix = shareToken ? "/s/" + encodeURIComponent(shareToken) : "";
+    publicBase = (d.public_base || "") + suffix;
+    lanBase = (d.lan_base || "") + suffix;
     if(d.gallery_readable === false) toast("如遇到无法读取图库数据，请检查对应的文件目录是否有给应用访问权限！");
     publicConfigured = !!d.public_configured;
     $("#dirName").textContent = (d.gallery_name || "Image");
@@ -627,6 +632,7 @@ async function upload(fileList){
   toast("上传中…");
   try{
     const r = await fetch("__BASE__/api/upload", {method:"POST", body: fd});
+    if(r.status === 401){ location.href = "__BASE__/login"; return; }
     const j = await r.json();
     if(!r.ok) throw new Error(j.error || r.status);
     toast(`已上传 ${j.saved.length} 个${j.skipped.length ? `，跳过 ${j.skipped.length} 个` : ""}`);

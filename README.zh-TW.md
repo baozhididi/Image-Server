@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -19,7 +19,7 @@
 
 ## 這是什麼
 
-Image Server 把 NAS 上的一個圖片目錄變成小型圖庫：一個埠號直接對外提供圖片與目錄列表，另一個埠號是管理面板，用來瀏覽、上傳、改名、刪除。原生行程執行，只用 NAS 內建的 Python 3，不需要 Docker。
+Image Server 把 NAS 上的一個圖片目錄變成小型圖庫：一個埠號直接對外提供圖片與目錄列表，另一個埠號是管理面板，用來瀏覽、上傳、改名、刪除。管理面板與圖庫介面均需存取密碼或存取權杖，原生行程執行，只用 NAS 內建的 Python 3，不需要 Docker。
 
 適合這些情境：
 
@@ -30,15 +30,16 @@ Image Server 把 NAS 上的一個圖片目錄變成小型圖庫：一個埠號�
 ## 功能特色
 
 **圖庫服務**
-- 獨立埠號直接存取圖片與目錄列表
-- 每張圖片都有直連，可用於 Markdown、網頁、通知圖示等外部引用
+- 獨立埠號存取圖片與目錄列表，需登入狀態或存取權杖
+- 每張圖片都有帶存取權杖的直連（`/s/<存取權杖>/<檔名>`），可用於 Markdown、網頁、通知圖示等外部引用
 
 **管理面板**
+- 存取密碼登入，支援登出
 - 縮圖網格瀏覽，支援搜尋
 - 上傳、改名、刪除（刪除先進資源回收筒）
 - 三檔顯示密度（大圖 / 中圖 / 列表）
 - 日間 / 夜間 / 自動 三態主題
-- 可檢視並複製公網 / 區網基地址，複製單張圖片的引用連結
+- 可檢視並複製公網 / 區網基地址，複製單張圖片的引用連結（自動附帶存取權杖）
 - 行動裝置自適應
 
 **資源回收筒**
@@ -47,7 +48,7 @@ Image Server 把 NAS 上的一個圖片目錄變成小型圖庫：一個埠號�
 
 **其他**
 - 桌面入口走統一閘道 `/app/com-image-server`
-- 安裝精靈：圖庫埠號、面板埠號、圖庫目錄、可選 Cloudflare Tunnel 網域
+- 安裝精靈：存取密碼、圖庫埠號、面板埠號、圖庫目錄、可選 Cloudflare Tunnel 網域
 
 ## 架構
 
@@ -105,7 +106,7 @@ x86/
 **手動安裝**：先從 [Releases](https://github.com/baozhididi/Image-Server/releases) 下載對應架構的 `.fpk`。
 
 1. 在 fnOS 應用中心 → 手動安裝，選擇對應架構的 `.fpk`
-2. 精靈填圖庫埠號（預設 `28577`）、面板埠號（預設 `28578`）、圖庫目錄（留空用共享目錄 `/vol1/@appshare/image-server`）與可選的公網網域
+2. 精靈設定存取密碼（至少 6 位），並填寫圖庫埠號（預設 `28577`）、面板埠號（預設 `28578`）、圖庫目錄（留空用共享目錄 `/vol1/@appshare/image-server`）與可選的公網網域
 3. 裝完在桌面點圖示開啟面板，或直接存取面板埠號
 
 ## 設定
@@ -114,10 +115,13 @@ x86/
 | --- | --- | --- |
 | 圖庫埠號 | 28577 | 圖片直連與目錄列表的埠號 |
 | 管理面板埠號 | 28578 | 瀏覽器開啟面板的埠號 |
+| 存取密碼 | 安裝時設定 | 至少 6 位，用於登入管理面板與存取圖庫；可在應用設定裡修改，留空保持目前密碼 |
 | 圖庫目錄 | 空 | 圖片存放目錄的絕對路徑；留空用共享目錄 `/vol1/@appshare/image-server`。目錄需應用使用者可讀寫；如遇到無法讀取圖庫資料，請檢查對應的檔案目錄是否有給應用存取權限 |
 | 公網網域 | 空 | 用於「複製公網連結」；留空用目前存取位址 |
 
-改埠號 / 目錄 / 網域：在 fnOS 應用設定裡重新走一遍精靈（`wizard/config`），儲存後應用會自動重啟；如果改目錄後沒有生效，重新安裝並在精靈中指定目錄。
+改密碼 / 埠號 / 目錄 / 網域：在 fnOS 應用設定裡重新走一遍精靈（`wizard/config`），儲存後應用會自動重啟；如果改目錄後沒有生效，重新安裝並在精靈中指定目錄。
+
+圖庫直連需要存取權杖，面板裡「複製連結」會自動產生帶 `/s/<存取權杖>/` 前綴的連結；請勿公開分享帶權杖的連結。
 
 ## 開發與建置
 
@@ -146,6 +150,8 @@ cd /tmp/image-build && fnpack build
 | `settings.json` | 面板儲存的公網位址（`public_url`） |
 | `ports.conf` | 儲存的埠號 |
 | `gallery.conf` | 儲存的圖庫目錄 |
+| `auth.json` | 存取密碼雜湊、登入工作階段密鑰、圖庫存取權杖 |
+| `access_password.txt` | 僅在未提供存取密碼時自動產生的初始密碼（設定密碼後自動清除） |
 | `panel.log` | 面板日誌 |
 | `panel.pid` | 行程號 |
 

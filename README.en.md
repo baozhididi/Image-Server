@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -19,7 +19,7 @@
 
 ## What is this
 
-Image Server turns an image folder on your NAS into a small image library: one port serves the images and a directory listing, another port is an admin panel for browsing, uploading, renaming and deleting. It runs as a native process and only needs the Python 3 that ships with fnOS — no Docker.
+Image Server turns an image folder on your NAS into a small image library: one port serves the images and a directory listing, another port is an admin panel for browsing, uploading, renaming and deleting. The admin panel and gallery endpoints require the access password or an access token. It runs as a native process and only needs the Python 3 that ships with fnOS — no Docker.
 
 Good for:
 
@@ -30,15 +30,16 @@ Good for:
 ## Features
 
 **Gallery service**
-- Dedicated port serving images and a directory listing
-- Every image has a direct link, usable from Markdown, web pages, notification icons and more
+- Dedicated port for images and a directory listing; requires a signed-in session or access token
+- Every image has a tokenized direct link (`/s/<token>/<filename>`), usable from Markdown, web pages, notification icons and more
 
 **Admin panel**
+- Access-password login with logout
 - Thumbnail grid, with search
 - Upload, rename, delete (deletes go to the recycle bin first)
 - Three density levels (large / medium / list)
 - Light / dark / auto themes
-- View and copy the public / LAN base address, copy an image's reference link
+- View and copy the public / LAN base address, copy an image's reference link (includes the access token automatically)
 - Responsive on mobile
 
 **Recycle bin**
@@ -47,7 +48,7 @@ Good for:
 
 **Other**
 - Desktop entry uses the unified gateway `/app/com-image-server`
-- Install wizard: gallery port, panel port, gallery directory, optional Cloudflare Tunnel domain
+- Install wizard: access password, gallery port, panel port, gallery directory, optional Cloudflare Tunnel domain
 
 ## Architecture
 
@@ -105,7 +106,7 @@ x86/
 **Manual install**: download the `.fpk` for your architecture from [Releases](https://github.com/baozhididi/Image-Server/releases) first.
 
 1. fnOS App Center → manual install, pick the `.fpk` for your architecture
-2. In the wizard fill in the gallery port (default `28577`), panel port (default `28578`), gallery directory (empty uses the shared folder `/vol1/@appshare/image-server`) and an optional public domain
+2. In the wizard set an access password (at least 6 characters), then fill in the gallery port (default `28577`), panel port (default `28578`), gallery directory (empty uses the shared folder `/vol1/@appshare/image-server`) and an optional public domain
 3. Open the icon on the desktop to reach the panel, or open the panel port directly
 
 ## Configuration
@@ -114,10 +115,13 @@ x86/
 | --- | --- | --- |
 | Gallery port | 28577 | Port for direct image links and the directory listing |
 | Panel port | 28578 | Port for the browser admin panel |
+| Access password | set at install | At least 6 characters; used to sign in to the admin panel and access the gallery. Change it in app settings; leave blank to keep the current password |
 | Gallery directory | empty | Absolute path to the image folder; empty uses the shared folder `/vol1/@appshare/image-server`. Must be readable/writable by the app user; if the gallery data cannot be read, check that the folder grants access to the app |
 | Public domain | empty | Used for “copy public link”; empty uses the current address |
 
-Change ports / directory / domain: run the wizard again from fnOS app settings (`wizard/config`); the app restarts automatically after saving. If a directory change does not take effect, reinstall and set the directory in the wizard.
+Change the password / ports / directory / domain: run the wizard again from fnOS app settings (`wizard/config`); the app restarts automatically after saving. If a directory change does not take effect, reinstall and set the directory in the wizard.
+
+Direct gallery links require the access token. “Copy link” in the panel automatically generates `/s/<token>/<filename>` links; do not share tokenized links publicly.
 
 ## Development & build
 
@@ -146,6 +150,8 @@ All kept in the app's `TRIM_PKGVAR` directory (`/vol1/@appdata/com.image.server/
 | `settings.json` | Public address saved by the panel (`public_url`) |
 | `ports.conf` | Saved ports |
 | `gallery.conf` | Saved gallery directory |
+| `auth.json` | Password hash, session secret and gallery access token |
+| `access_password.txt` | Automatically generated initial password when no password was provided (removed after a password is set) |
 | `panel.log` | Panel log |
 | `panel.pid` | Process id |
 

@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
+import hashlib
+import hmac
+import html
 import json
 import mimetypes
 import os
 import re
+import secrets
 import shutil
 import socket
 import socketserver
@@ -25,13 +29,16 @@ CONF = {
     "socket": "",
     "prefix": "",
     "app_version": "",
+    "auth_file": "",
+    "access_password": "",
 }
 
 for key, env in (("bind", "IMG_PANEL_BIND"), ("gallery_port", "IMG_GALLERY_PORT"),
                  ("panel_port", "IMG_PANEL_PORT"), ("gallery", "GALLERY_DIR"),
                  ("trash", "TRASH_DIR"), ("public_domain", "IMG_PUBLIC_DOMAIN"),
                  ("socket", "IMG_PANEL_SOCKET"), ("prefix", "IMG_GATEWAY_PREFIX"),
-                 ("app_version", "APP_VERSION")):
+                 ("app_version", "APP_VERSION"), ("auth_file", "IMG_AUTH_FILE"),
+                 ("access_password", "IMG_ACCESS_PASSWORD")):
     if os.environ.get(env):
         CONF[key] = os.environ[env]
 
@@ -43,6 +50,158 @@ if not CONF["trash"]:
     CONF["trash"] = os.path.join(os.path.dirname(CONF["gallery"].rstrip("/")), "trash")
 
 IMG_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp", ".ico", ".heic", ".avif"}
+PBKDF2_ITER = 200000
+COOKIE_NAME = "img_session"
+AUTH = {}
+AUTH_LOCK = threading.Lock()
+
+
+def _auth_path():
+    return CONF.get("auth_file") or os.path.join(BASE_DIR, "auth.json")
+
+
+def _password_hash(password, salt, iterations):
+    return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations).hex()
+
+
+def _check_stored_password(password, data):
+    try:
+        salt = bytes.fromhex(str(data.get("salt") or ""))
+        iterations = int(data.get("iterations") or PBKDF2_ITER)
+        if not salt or iterations < 10000:
+            return False
+        expected = str(data.get("hash") or "")
+        actual = _password_hash(password, salt, iterations)
+        return bool(expected) and hmac.compare_digest(actual, expected)
+    except (ValueError, TypeError):
+        return False
+
+
+def _write_auth_file(path, data):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    os.replace(tmp, path)
+
+
+def init_auth():
+    path = _auth_path()
+    data = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            loaded = json.load(f)
+        if isinstance(loaded, dict):
+            data = loaded
+    except (OSError, ValueError):
+        data = {}
+    changed = False
+    pw = CONF.get("access_password") or ""
+    if pw:
+        try:
+            os.remove(os.path.join(os.path.dirname(path), "access_password.txt"))
+        except OSError:
+            pass
+        if not _check_stored_password(pw, data):
+            salt = secrets.token_bytes(16)
+            data["salt"] = salt.hex()
+            data["iterations"] = PBKDF2_ITER
+            data["hash"] = _password_hash(pw, salt, PBKDF2_ITER)
+            data["session_secret"] = secrets.token_hex(32)
+            changed = True
+    if not data.get("hash") or not data.get("salt"):
+        generated = secrets.token_urlsafe(12)
+        salt = secrets.token_bytes(16)
+        data["salt"] = salt.hex()
+        data["iterations"] = PBKDF2_ITER
+        data["hash"] = _password_hash(generated, salt, PBKDF2_ITER)
+        data["session_secret"] = secrets.token_hex(32)
+        changed = True
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            pw_path = os.path.join(os.path.dirname(path), "access_password.txt")
+            with open(pw_path, "w", encoding="utf-8") as f:
+                f.write(generated + "\n")
+            os.chmod(pw_path, 0o600)
+            print("access password generated at " + pw_path, flush=True)
+        except OSError:
+            pass
+    if not data.get("session_secret"):
+        data["session_secret"] = secrets.token_hex(32)
+        changed = True
+    if not data.get("share_token"):
+        data["share_token"] = secrets.token_urlsafe(24)
+        changed = True
+    if changed:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            _write_auth_file(path, data)
+        except OSError as e:
+            print("auth file write failed: " + str(e), flush=True)
+    AUTH.clear()
+    AUTH.update(data)
+    AUTH["token"] = hmac.new(str(data["session_secret"]).encode(), b"image-panel-session",
+                             hashlib.sha256).hexdigest()
+
+
+def session_token():
+    return str(AUTH.get("token") or "")
+
+
+def share_token():
+    return str(AUTH.get("share_token") or "")
+
+
+def verify_password(password):
+    with AUTH_LOCK:
+        data = dict(AUTH)
+    return bool(password) and _check_stored_password(password, data)
+
+
+def revoke_sessions():
+    with AUTH_LOCK:
+        data = {k: v for k, v in AUTH.items() if k != "token"}
+        data["session_secret"] = secrets.token_hex(32)
+        AUTH["session_secret"] = data["session_secret"]
+        AUTH["token"] = hmac.new(data["session_secret"].encode(), b"image-panel-session",
+                                 hashlib.sha256).hexdigest()
+    try:
+        _write_auth_file(_auth_path(), data)
+    except OSError:
+        pass
+
+
+def _cookie_map(header):
+    out = {}
+    for part in (header or "").split(";"):
+        k, sep, v = part.strip().partition("=")
+        if sep:
+            out[k.strip()] = v.strip()
+    return out
+
+
+def is_panel_authed(headers):
+    tok = session_token()
+    if not tok:
+        return False
+    cookie = _cookie_map(headers.get("Cookie", ""))
+    if hmac.compare_digest(cookie.get(COOKIE_NAME, ""), tok):
+        return True
+    header_tok = headers.get("X-Panel-Token", "")
+    if header_tok and hmac.compare_digest(header_tok, tok):
+        return True
+    auth = headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        return hmac.compare_digest(auth[7:].strip(), tok)
+    return False
+
+
+def valid_share_token(token):
+    tok = share_token()
+    return bool(tok and token) and hmac.compare_digest(token, tok)
 
 
 def _load_domain():
@@ -73,12 +232,55 @@ def lan_ip():
 
 def safe_name(name):
     name = (name or "").replace("\\", "/").strip()
-    parts = [p for p in name.split("/") if p not in ("", ".", "..")]
-    if not parts:
-        return ""
-    if any(p.startswith(".") for p in parts):
-        return ""
+    parts = []
+    for p in name.split("/"):
+        if p in ("", "."):
+            continue
+        if p == ".." or p.startswith("."):
+            return ""
+        parts.append(p)
     return "/".join(parts)
+
+
+def _real_under(root, rel):
+    if "\x00" in (rel or ""):
+        return None
+    root_real = os.path.realpath(root)
+    if not rel:
+        return root_real
+    try:
+        full = os.path.realpath(os.path.join(root_real, rel))
+    except (OSError, ValueError):
+        return None
+    if not (full == root_real or full.startswith(root_real + os.sep)):
+        return None
+    return full
+
+
+def resolve_gallery_file(name, must_exist=True):
+    rel = safe_name(name)
+    if not rel:
+        return None
+    full = _real_under(CONF["gallery"], rel)
+    if not full:
+        return None
+    if must_exist and not os.path.isfile(full):
+        return None
+    return full
+
+
+def resolve_trash_file(name, must_exist=True):
+    if not name or "/" in name or "\\" in name:
+        return None
+    rel = safe_name(name)
+    if not rel or "/" in rel:
+        return None
+    full = _real_under(CONF["trash"], rel)
+    if not full:
+        return None
+    if must_exist and not os.path.isfile(full):
+        return None
+    return full
 
 
 def image_size(path):
@@ -139,13 +341,24 @@ def image_size(path):
 
 def list_files():
     root = CONF["gallery"]
+    root_real = os.path.realpath(root)
     out = []
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+        kept = []
+        for d in sorted(dirnames):
+            if d.startswith("."):
+                continue
+            rp = os.path.realpath(os.path.join(dirpath, d))
+            if rp == root_real or rp.startswith(root_real + os.sep):
+                kept.append(d)
+        dirnames[:] = kept
         for fn in filenames:
             if fn.startswith("."):
                 continue
             full = os.path.join(dirpath, fn)
+            real = os.path.realpath(full)
+            if not (real == root_real or real.startswith(root_real + os.sep)):
+                continue
             rel = os.path.relpath(full, root).replace(os.sep, "/")
             try:
                 st = os.stat(full)
@@ -166,6 +379,7 @@ def list_files():
 
 def list_trash():
     root = CONF["trash"]
+    root_real = os.path.realpath(root)
     out = []
     try:
         names = os.listdir(root)
@@ -175,6 +389,9 @@ def list_trash():
         if fn.startswith("."):
             continue
         full = os.path.join(root, fn)
+        real = os.path.realpath(full)
+        if not (real == root_real or real.startswith(root_real + os.sep)):
+            continue
         try:
             st = os.stat(full)
         except OSError:
@@ -197,10 +414,13 @@ def keep_owner(path):
 
 def trash_move(src, base):
     os.makedirs(CONF["trash"], exist_ok=True)
+    base = os.path.basename((base or "").replace("\\", "/"))
+    if not base:
+        base = "file"
     stamp = time.strftime("%Y%m%d-%H%M%S")
     dst = os.path.join(CONF["trash"], f"{stamp}__{base}")
     i = 1
-    while os.path.exists(dst):
+    while os.path.lexists(dst):
         dst = os.path.join(CONF["trash"], f"{stamp}-{i}__{base}")
         i += 1
     shutil.move(src, dst)
@@ -231,7 +451,7 @@ def parse_multipart(body, boundary):
 
 
 class Base(BaseHTTPRequestHandler):
-    server_version = "image-server/1.0"
+    server_version = "image-server/1.1"
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):
@@ -241,32 +461,46 @@ class Base(BaseHTTPRequestHandler):
         if isinstance(body, (dict, list)):
             body = json.dumps(body, ensure_ascii=False)
         raw = body.encode() if isinstance(body, str) else body
+        headers = headers or {}
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(raw)))
-        self.send_header("Cache-Control", "no-store")
-        for k, v in (headers or {}).items():
+        if "Cache-Control" not in headers:
+            self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in headers.items():
             self.send_header(k, v)
         self.end_headers()
         try:
             self.wfile.write(raw)
-        except BrokenPipeError:
+        except (BrokenPipeError, ConnectionResetError):
             pass
+
+    def _redirect(self, location):
+        self.send_response(302)
+        self.send_header("Location", location)
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
 
     def _json(self):
         n = int(self.headers.get("Content-Length") or 0)
         if not n:
             return {}
         try:
-            return json.loads(self.rfile.read(n) or b"{}")
+            data = json.loads(self.rfile.read(n) or b"{}")
+            return data if isinstance(data, dict) else {}
         except Exception:
             return {}
 
 
 class PanelHandler(Base):
+    def _base(self):
+        return (CONF.get("prefix") or "").rstrip("/")
+
     def _path(self):
         path = urlparse(self.path).path
-        pre = (CONF.get("prefix") or "").rstrip("/")
+        pre = self._base()
         if pre and path.startswith(pre):
             path = path[len(pre):] or "/"
         return path
@@ -274,24 +508,34 @@ class PanelHandler(Base):
     def _file(self, name):
         with open(os.path.join(BASE_DIR, name), "rb") as f:
             raw = f.read()
-        base = (CONF.get("prefix") or "").rstrip("/")
-        raw = raw.replace(b"__BASE__", base.encode())
+        raw = raw.replace(b"__BASE__", self._base().encode())
         return self._send(200, raw, "text/html; charset=utf-8")
+
+    def _login_redirect(self):
+        return self._redirect(self._base() + "/login")
 
     def do_GET(self):
         u = urlparse(self.path)
         path = self._path()
         q = parse_qs(u.query)
+        if path == "/login":
+            if is_panel_authed(self.headers):
+                return self._redirect(self._base() + "/")
+            return self._file("login.html")
+        if path in ("/logo.png", "/favicon.ico", "/apple-touch-icon.png"):
+            with open(os.path.join(BASE_DIR, "logo.png"), "rb") as f:
+                return self._send(200, f.read(), "image/png",
+                                  headers={"Cache-Control": "public, max-age=604800"})
+        if not is_panel_authed(self.headers):
+            if path.startswith("/api/"):
+                return self._send(401, {"error": "unauthorized"})
+            return self._login_redirect()
         if path == "/":
             return self._file("index.html")
         if path in ("/trash", "/trash/"):
             return self._file("trash.html")
         if path in ("/settings", "/settings/"):
             return self._file("settings.html")
-        if path in ("/logo.png", "/favicon.ico", "/apple-touch-icon.png"):
-            with open(os.path.join(BASE_DIR, "logo.png"), "rb") as f:
-                return self._send(200, f.read(), "image/png",
-                                  headers={"Cache-Control": "public, max-age=604800"})
         if path == "/api/list":
             files = list_files()
             total = sum(f["size"] for f in files)
@@ -310,35 +554,48 @@ class PanelHandler(Base):
                                     "gallery_port": CONF["gallery_port"],
                                     "gallery_name": os.path.basename(CONF["gallery"].rstrip("/")),
                                     "app_version": CONF.get("app_version") or "",
-                                    "gallery": CONF["gallery"]})
+                                    "gallery": CONF["gallery"],
+                                    "share_token": share_token()})
         if path == "/api/img":
             name = safe_name((q.get("name") or [""])[0])
-            full = os.path.join(CONF["gallery"], name)
-            if not name or not os.path.isfile(full):
+            full = resolve_gallery_file(name) if name else None
+            if not full:
                 return self._send(404, {"error": "not found"})
             ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
             with open(full, "rb") as f:
                 data = f.read()
-            return self._send(200, data, ctype, headers={"Cache-Control": "public, max-age=600"})
+            return self._send(200, data, ctype, headers={"Cache-Control": "private, max-age=600"})
         if path == "/api/trash/list":
             items = list_trash()
             total = sum(x["size"] for x in items)
             return self._send(200, {"items": items, "count": len(items), "total": total})
         if path == "/api/trash/img":
             fn = safe_name((q.get("name") or [""])[0])
-            if not fn or "/" in fn:
-                return self._send(404, {"error": "not found"})
-            full = os.path.join(CONF["trash"], fn)
-            if not os.path.isfile(full):
+            full = resolve_trash_file(fn) if fn else None
+            if not full:
                 return self._send(404, {"error": "not found"})
             ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
             with open(full, "rb") as f:
                 data = f.read()
-            return self._send(200, data, ctype, headers={"Cache-Control": "public, max-age=600"})
+            return self._send(200, data, ctype, headers={"Cache-Control": "private, max-age=600"})
         return self._send(404, {"error": "not found"})
 
     def do_POST(self):
         path = self._path()
+        if path == "/api/login":
+            body = self._json()
+            if verify_password(str(body.get("password") or "")):
+                tok = session_token()
+                return self._send(200, {"ok": True}, headers={
+                    "Set-Cookie": f"{COOKIE_NAME}={tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000"})
+            time.sleep(0.4)
+            return self._send(403, {"ok": False, "error": "密码不对"})
+        if path == "/api/logout":
+            revoke_sessions()
+            return self._send(200, {"ok": True}, headers={
+                "Set-Cookie": f"{COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"})
+        if not is_panel_authed(self.headers):
+            return self._send(401, {"error": "unauthorized"})
         if path == "/api/upload":
             ctype = self.headers.get("Content-Type", "")
             m = re.search(r"boundary=([^;]+)", ctype)
@@ -347,20 +604,26 @@ class PanelHandler(Base):
             boundary = m.group(1).strip('"').encode()
             n = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(n)
+            root_real = os.path.realpath(CONF["gallery"])
             saved, skipped = [], []
             for name, data in parse_multipart(body, boundary):
-                base = os.path.basename(name)
-                if not base or base.startswith(".") or os.path.splitext(base)[1].lower() not in IMG_EXT:
+                base = os.path.basename(name.replace("\\", "/"))
+                if (not base or base.startswith(".") or "\x00" in base or
+                        os.path.splitext(base)[1].lower() not in IMG_EXT):
                     skipped.append(name)
                     continue
-                dest = os.path.join(CONF["gallery"], base)
+                dest = os.path.join(root_real, base)
                 stem, ext = os.path.splitext(base)
                 i = 1
-                while os.path.exists(dest):
-                    dest = os.path.join(CONF["gallery"], f"{stem}-{i}{ext}")
+                while os.path.lexists(dest):
+                    dest = os.path.join(root_real, f"{stem}-{i}{ext}")
                     i += 1
-                with open(dest, "wb") as f:
-                    f.write(data)
+                try:
+                    with open(dest, "wb") as f:
+                        f.write(data)
+                except OSError:
+                    skipped.append(name)
+                    continue
                 keep_owner(dest)
                 saved.append(os.path.basename(dest))
             return self._send(200, {"saved": saved, "skipped": skipped})
@@ -370,21 +633,32 @@ class PanelHandler(Base):
             new = safe_name(body.get("new"))
             if not old or not new:
                 return self._send(400, {"error": "名字不合法"})
-            src = os.path.join(CONF["gallery"], old)
-            dst = os.path.join(CONF["gallery"], new)
-            if not os.path.isfile(src):
+            src = resolve_gallery_file(old)
+            if not src:
                 return self._send(404, {"error": "原文件不存在"})
-            if os.path.exists(dst):
+            dst = _real_under(CONF["gallery"], new)
+            if not dst:
+                return self._send(400, {"error": "名字不合法"})
+            parent = os.path.dirname(dst)
+            try:
+                os.makedirs(parent, exist_ok=True)
+            except OSError:
+                return self._send(500, {"error": "保存失败"})
+            root_real = os.path.realpath(CONF["gallery"])
+            parent_real = os.path.realpath(parent)
+            if not (parent_real == root_real or parent_real.startswith(root_real + os.sep)):
+                return self._send(403, {"error": "forbidden"})
+            if os.path.lexists(dst):
                 return self._send(409, {"error": "目标已存在"})
-            os.makedirs(os.path.dirname(dst) or CONF["gallery"], exist_ok=True)
-            os.rename(src, dst)
+            try:
+                os.rename(src, dst)
+            except OSError:
+                return self._send(500, {"error": "改名失败"})
             return self._send(200, {"ok": True, "name": new})
         if path == "/api/delete":
             name = safe_name(body.get("name"))
-            if not name:
-                return self._send(400, {"error": "名字不合法"})
-            src = os.path.join(CONF["gallery"], name)
-            if not os.path.isfile(src):
+            src = resolve_gallery_file(name) if name else None
+            if not src:
                 return self._send(404, {"error": "文件不存在"})
             dst = trash_move(src, os.path.basename(name))
             return self._send(200, {"ok": True, "trashed": dst})
@@ -395,17 +669,15 @@ class PanelHandler(Base):
             moved, missing = [], []
             for raw in names:
                 name = safe_name(raw)
-                if not name:
-                    continue
-                src = os.path.join(CONF["gallery"], name)
-                if not os.path.isfile(src):
-                    missing.append(name)
+                src = resolve_gallery_file(name) if name else None
+                if not src:
+                    if name:
+                        missing.append(name)
                     continue
                 moved.append(trash_move(src, os.path.basename(name)))
             return self._send(200, {"ok": True, "moved": moved, "missing": missing})
         if path == "/api/trash/clear":
             names = body.get("names")
-            root = CONF["trash"]
             removed, missing = [], []
             if names is None:
                 targets = [x["name"] for x in list_trash()]
@@ -418,8 +690,8 @@ class PanelHandler(Base):
                     if n and "/" not in n:
                         targets.append(n)
             for fn in targets:
-                full = os.path.join(root, fn)
-                if not os.path.isfile(full):
+                full = resolve_trash_file(fn)
+                if not full:
                     missing.append(fn)
                     continue
                 try:
@@ -432,10 +704,9 @@ class PanelHandler(Base):
 
 
 class GalleryHandler(Base):
-    def _listing(self, rel):
-        root = CONF["gallery"]
-        full = os.path.join(root, rel) if rel else root
+    def _listing(self, rel, full, link_prefix, link_suffix):
         entries = []
+        root_real = os.path.realpath(CONF["gallery"])
         try:
             names = sorted(os.listdir(full))
         except OSError:
@@ -444,6 +715,9 @@ class GalleryHandler(Base):
             if n.startswith("."):
                 continue
             p = os.path.join(full, n)
+            rp = os.path.realpath(p)
+            if not (rp == root_real or rp.startswith(root_real + os.sep)):
+                continue
             try:
                 st = os.stat(p)
             except OSError:
@@ -452,35 +726,65 @@ class GalleryHandler(Base):
         rows = []
         if rel:
             parent = "/".join(rel.split("/")[:-1])
-            rows.append(f'<tr><td><a href="/{urllib.parse.quote(parent)}">../</a></td><td></td><td></td></tr>')
+            rows.append(f'<tr><td><a href="{link_prefix + urllib.parse.quote(parent) + link_suffix}">../</a></td><td></td><td></td></tr>')
         for n, isdir, size, mtime in entries:
-            href = "/" + urllib.parse.quote("/".join([p for p in [rel, n] if p]))
-            label = n + ("/" if isdir else "")
+            href = link_prefix + urllib.parse.quote("/".join([p for p in [rel, n] if p])) + link_suffix
+            label = html.escape(n + ("/" if isdir else ""))
             stamp = time.strftime("%Y-%m-%d %H:%M", time.localtime(mtime))
             rows.append(f'<tr><td><a href="{href}">{label}</a></td>'
                         f'<td>{stamp}</td>'
                         f'<td>{"-" if isdir else size}</td></tr>')
-        html = ("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Image Server</title>"
+        title = html.escape(rel or "")
+        body = ("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Image Server</title>"
                 "<style>body{font:14px -apple-system,sans-serif;padding:20px;background:#0d1116;color:#e9eef4}"
                 "a{color:#38bdf8;text-decoration:none}a:hover{text-decoration:underline}"
                 "table{border-collapse:collapse}td{padding:6px 14px 6px 0}</style></head><body>"
-                f"<h3>Index of /{rel}</h3><table>{''.join(rows)}</table></body></html>")
-        return html
+                f"<h3>Index of /{title}</h3><table>{''.join(rows)}</table></body></html>")
+        return body
 
     def do_GET(self):
-        path = urllib.parse.unquote(urlparse(self.path).path)
-        rel = safe_name(path)
-        if rel is None or path.strip("/") and not rel:
+        parsed = urlparse(self.path)
+        raw_path = urllib.parse.unquote(parsed.path)
+        q = parse_qs(parsed.query)
+        query_token = (q.get("token") or [""])[0]
+        path_token = ""
+        if raw_path == "/s" or raw_path.startswith("/s/"):
+            rest = raw_path[2:].lstrip("/")
+            seg, _, tail = rest.partition("/")
+            path_token = seg
+            rel_path = tail
+        else:
+            rel_path = raw_path.lstrip("/")
+        authed = is_panel_authed(self.headers)
+        if path_token:
+            if valid_share_token(path_token):
+                authed = True
+            elif not authed:
+                return self._send(401, {"error": "unauthorized"})
+        if query_token:
+            if valid_share_token(query_token):
+                authed = True
+            elif not authed:
+                return self._send(401, {"error": "unauthorized"})
+        if not authed:
+            return self._send(401, {"error": "unauthorized"})
+        rel = safe_name(rel_path)
+        if rel_path.strip("/") and not rel:
             return self._send(404, {"error": "not found"})
-        root = os.path.realpath(CONF["gallery"])
-        full = os.path.realpath(os.path.join(root, rel)) if rel else root
-        if not (full == root or full.startswith(root + os.sep)):
+        full = _real_under(CONF["gallery"], rel)
+        if not full:
             return self._send(403, {"error": "forbidden"})
         if os.path.isdir(full):
-            html = self._listing(rel)
-            if html is None:
+            link_prefix = "/"
+            link_suffix = ""
+            if path_token:
+                link_prefix = "/s/" + urllib.parse.quote(path_token) + "/"
+            if query_token and valid_share_token(query_token):
+                link_suffix = "?token=" + urllib.parse.quote(query_token)
+            page = self._listing(rel, full, link_prefix, link_suffix)
+            if page is None:
                 return self._send(403, {"error": "forbidden"})
-            return self._send(200, html, "text/html; charset=utf-8")
+            return self._send(200, page, "text/html; charset=utf-8")
         if not os.path.isfile(full):
             return self._send(404, {"error": "not found"})
         ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
@@ -512,6 +816,7 @@ def main():
         os.makedirs(CONF["trash"], exist_ok=True)
     except OSError:
         pass
+    init_auth()
 
     gallery_srv = ThreadingHTTPServer((CONF["bind"], CONF["gallery_port"]), GalleryHandler)
     threading.Thread(target=gallery_srv.serve_forever, daemon=True).start()

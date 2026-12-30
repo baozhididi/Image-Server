@@ -106,6 +106,11 @@
     <div class="row-v" id="galleryDir">—</div>
     <div class="row-tip" id="dirTip"></div>
   </div>
+  <div class="row-box">
+    <div class="row-k">访问安全</div>
+    <div class="row-v">退出登录会清除本浏览器的登录状态，下次访问需要重新输入访问密码。</div>
+    <div class="row-tip" style="margin-top:12px"><button id="logoutBtn" class="bluehover">退出登录</button></div>
+  </div>
 </main>
 
 <div id="toast"></div>
@@ -146,6 +151,7 @@ const ICONS = {
 async function load(){
   try{
     const r = await fetch("__BASE__/api/list");
+    if(r.status === 401){ location.href = "__BASE__/login"; return; }
     if(!r.ok) throw new Error(r.status);
     const d = await r.json();
     const files = d.files || [];
@@ -166,6 +172,10 @@ async function load(){
 }
 
 $("#backBtn").onclick = () => { location.href = "__BASE__/"; };
+$("#logoutBtn").onclick = async () => {
+  try{ await fetch("__BASE__/api/logout", {method:"POST"}); }catch(e){}
+  location.href = "__BASE__/login";
+};
 load();
 </script>
 </body>
