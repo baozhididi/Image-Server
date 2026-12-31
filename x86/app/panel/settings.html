@@ -85,6 +85,8 @@
     border:1px solid var(--line);border-radius:11px;padding:9px 12px;outline:none;
     transition:border-color .15s}
   input[type=password]:focus{border-color:var(--acc2)}
+  input[type=password]{transition:border-color .15s,box-shadow .15s,transform .15s}
+  input[type=password]:hover{border-color:rgba(56,189,248,.45);box-shadow:0 0 0 3px rgba(56,189,248,.12);transform:translateY(-1px)}
   #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;
     background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:10px 16px;border-radius:13px;
     font-size:13.5px;transition:opacity .22s,transform .22s;pointer-events:none;z-index:80;max-width:90vw;text-align:center;
