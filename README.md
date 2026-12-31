@@ -28,6 +28,7 @@ Image Server 把 NAS 上的一个图片目录变成一个小图库：一个端�
 
 ## 界面预览
 
+> 界面预览使用虚构的演示数据（域名、设备名、密钥与日志均为示例）。
 | 图库 | 复制链接 |
 | --- | --- |
 | ![图库](assets/screenshot-gallery.png) | ![复制链接](assets/screenshot-link.png) |

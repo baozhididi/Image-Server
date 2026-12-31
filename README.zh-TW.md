@@ -28,6 +28,7 @@ Image Server 把 NAS 上的一個圖片目錄變成小型圖庫：一個埠號�
 
 ## 介面預覽
 
+> 介面預覽使用虛構的示範資料（網域、裝置名稱、金鑰與日誌均為範例）。
 | 圖庫 | 複製連結 |
 | --- | --- |
 | ![圖庫](assets/screenshot-gallery.png) | ![複製連結](assets/screenshot-link.png) |

@@ -28,6 +28,7 @@ Image Server turns an image folder on your NAS into a small image library: one p
 
 ## Screenshots
 
+> Screenshots use fictional demo data (domains, device names, keys and logs are examples).
 | Gallery | Copy link |
 | --- | --- |
 | ![Gallery](assets/screenshot-gallery.png) | ![Copy link](assets/screenshot-link.png) |
