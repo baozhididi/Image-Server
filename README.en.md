@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -34,7 +34,7 @@ Good for:
 - Every image has a tokenized direct link (`/s/<token>/<filename>`), usable from Markdown, web pages, notification icons and more
 
 **Admin panel**
-- Access-password login with logout
+- Access-password login
 - Thumbnail grid, with search
 - Upload, rename, delete (deletes go to the recycle bin first)
 - Three density levels (large / medium / list)
@@ -115,11 +115,11 @@ x86/
 | --- | --- | --- |
 | Gallery port | 28577 | Port for direct image links and the directory listing |
 | Panel port | 28578 | Port for the browser admin panel |
-| Access password | set at install | At least 6 characters; used to sign in to the admin panel and access the gallery. Change it in app settings; leave blank to keep the current password |
+| Access password | set at install | At least 6 characters; used to sign in to the admin panel and access the gallery. In 1.0.1 it cannot be changed in app settings after install; reinstall to reset it |
 | Gallery directory | empty | Absolute path to the image folder; empty uses the shared folder `/vol1/@appshare/image-server`. Must be readable/writable by the app user; if the gallery data cannot be read, check that the folder grants access to the app |
 | Public domain | empty | Used for “copy public link”; empty uses the current address |
 
-Change the password / ports / directory / domain: run the wizard again from fnOS app settings (`wizard/config`); the app restarts automatically after saving. If a directory change does not take effect, reinstall and set the directory in the wizard.
+Change the ports / directory / domain: run the wizard again from fnOS app settings (`wizard/config`); the app restarts automatically after saving. If a directory change does not take effect, reinstall and set the directory in the wizard. The 1.0.1 access password cannot be changed after install; reinstall to reset it (1.0.2 adds password change in the settings page).
 
 Direct gallery links require the access token. “Copy link” in the panel automatically generates `/s/<token>/<filename>` links; do not share tokenized links publicly.
 

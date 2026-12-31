@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/fnOS-App-0ea5e9?style=flat-square" alt="fnOS">
   <img src="https://img.shields.io/badge/platform-x86__64%20%7C%20ARM64-22c55e?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/version-1.0.2-34d399?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.1-34d399?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/runtime-native%20process-8b5cf6?style=flat-square" alt="runtime">
 </p>
 
@@ -34,7 +34,7 @@ Image Server 把 NAS 上的一個圖片目錄變成小型圖庫：一個埠號�
 - 每張圖片都有帶存取權杖的直連（`/s/<存取權杖>/<檔名>`），可用於 Markdown、網頁、通知圖示等外部引用
 
 **管理面板**
-- 存取密碼登入，支援登出
+- 存取密碼登入
 - 縮圖網格瀏覽，支援搜尋
 - 上傳、改名、刪除（刪除先進資源回收筒）
 - 三檔顯示密度（大圖 / 中圖 / 列表）
@@ -115,11 +115,11 @@ x86/
 | --- | --- | --- |
 | 圖庫埠號 | 28577 | 圖片直連與目錄列表的埠號 |
 | 管理面板埠號 | 28578 | 瀏覽器開啟面板的埠號 |
-| 存取密碼 | 安裝時設定 | 至少 6 位，用於登入管理面板與存取圖庫；可在應用設定裡修改，留空保持目前密碼 |
+| 存取密碼 | 安裝時設定 | 至少 6 位，用於登入管理面板與存取圖庫；1.0.1 安裝後不可在設定中修改，僅可解除安裝重裝重置 |
 | 圖庫目錄 | 空 | 圖片存放目錄的絕對路徑；留空用共享目錄 `/vol1/@appshare/image-server`。目錄需應用使用者可讀寫；如遇到無法讀取圖庫資料，請檢查對應的檔案目錄是否有給應用存取權限 |
 | 公網網域 | 空 | 用於「複製公網連結」；留空用目前存取位址 |
 
-改密碼 / 埠號 / 目錄 / 網域：在 fnOS 應用設定裡重新走一遍精靈（`wizard/config`），儲存後應用會自動重啟；如果改目錄後沒有生效，重新安裝並在精靈中指定目錄。
+改埠號 / 目錄 / 網域：在 fnOS 應用設定裡重新走一遍精靈（`wizard/config`），儲存後應用會自動重啟；如果改目錄後沒有生效，重新安裝並在精靈中指定目錄。1.0.1 的存取密碼安裝後不可修改，如需更換密碼請解除安裝後重新安裝（1.0.2 已在設定頁新增修改密碼功能）。
 
 圖庫直連需要存取權杖，面板裡「複製連結」會自動產生帶 `/s/<存取權杖>/` 前綴的連結；請勿公開分享帶權杖的連結。
 

@@ -534,8 +534,6 @@ class PanelHandler(Base):
             return self._file("index.html")
         if path in ("/trash", "/trash/"):
             return self._file("trash.html")
-        if path in ("/settings", "/settings/"):
-            return self._file("settings.html")
         if path == "/api/list":
             files = list_files()
             total = sum(f["size"] for f in files)
