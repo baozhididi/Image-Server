@@ -41,16 +41,19 @@
   button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
   button.mini{font-size:12px;padding:5px 10px;border-radius:9px;white-space:nowrap;flex:0 0 auto}
   button.mini.danger{color:var(--err);border-color:var(--errbd);background:var(--errbg)}
-  button.mini.danger:hover{background:rgba(248,113,113,.2)}
+  button.mini.danger:hover{background:rgba(248,113,113,.2);transform:translateY(-2px);box-shadow:0 6px 14px rgba(248,113,113,.24)}
+  button.mini.danger:active{transform:translateY(0);box-shadow:0 1px 4px rgba(0,0,0,.18)}
   button.danger{background:linear-gradient(180deg,#f87171,#ef4444);border-color:#dc2626;color:#fff;font-weight:650}
-  button.danger:hover{background:linear-gradient(180deg,#fca5a5,#f87171)}
+  button.danger:hover{background:linear-gradient(180deg,#fca5a5,#f87171);transform:translateY(-2px);box-shadow:0 8px 18px rgba(248,113,113,.28)}
+  button.danger:active{transform:translateY(0);box-shadow:0 2px 6px rgba(248,113,113,.2)}
   button.icon{padding:0;width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
   button.icon.bluehover:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.28)}
   button.icon.bluehover:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.2)}
   button.bluehover:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.28)}
   button.bluehover:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.2)}
   button.modalx{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--dim2);font-size:22px;line-height:1;padding:0;width:28px;height:28px;border-radius:8px}
-  button.modalx:hover{color:#fff;background:linear-gradient(180deg,#f87171,#ef4444);border-color:#dc2626}
+  button.modalx:hover{color:#fff;background:linear-gradient(180deg,#f87171,#ef4444);border-color:#dc2626;transform:translateY(-2px);box-shadow:0 8px 18px rgba(248,113,113,.28)}
+  button.modalx:active{transform:translateY(0);box-shadow:0 2px 6px rgba(248,113,113,.2)}
   .pvbox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:900px;width:100%;
     max-height:88vh;overflow:auto;padding:16px}
   .pvbox img{width:100%;max-height:62vh;object-fit:contain;background:var(--thumb);border-radius:12px;display:block}

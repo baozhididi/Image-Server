@@ -44,25 +44,33 @@
   button:active{transform:translateY(1px)}
   button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
   button.primary{background:linear-gradient(180deg,#38bdf8,#0ea5e9);border-color:#0284c7;color:#03202e;font-weight:650}
-  button.primary:hover{background:linear-gradient(180deg,#4cc6fb,#12aee9)}
+  button.primary:hover{background:linear-gradient(180deg,#4cc6fb,#12aee9);transform:translateY(-2px);box-shadow:0 8px 18px rgba(56,189,248,.3)}
+  button.primary:active{transform:translateY(0);box-shadow:0 2px 6px rgba(56,189,248,.2)}
   button.ghost{background:transparent;border-color:transparent}
   button.icon{padding:0;width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
-  button.icon.linkblue:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12)}
+  button.icon.linkblue:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.28)}
+  button.icon.linkblue:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.2)}
   button.mini{font-size:12px;padding:5px 10px;border-radius:9px}
   button.bluehover:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.28)}
   button.bluehover:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.2)}
   button.modalx{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--dim2);font-size:22px;line-height:1;padding:0;width:28px;height:28px;border-radius:8px}
-  button.modalx:hover{color:#fff;background:linear-gradient(180deg,#f87171,#ef4444);border-color:#dc2626}
+  button.modalx:hover{color:#fff;background:linear-gradient(180deg,#f87171,#ef4444);border-color:#dc2626;transform:translateY(-2px);box-shadow:0 8px 18px rgba(248,113,113,.28)}
+  button.modalx:active{transform:translateY(0);box-shadow:0 2px 6px rgba(248,113,113,.2)}
   .cact{display:flex;gap:10px;margin-top:12px}
   .cact button{flex:1;height:38px;font-size:13px;border-radius:11px}
-  .cact button:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12)}
-  #editBtn:not(.primary):hover,#selAllBtn:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12)}
+  .cact button:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.24)}
+  .cact button:active{transform:translateY(0);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  #editBtn:not(.primary):hover,#selAllBtn:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.28)}
+  #editBtn:not(.primary):active,#selAllBtn:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.2)}
   button.mini.blue{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12)}
-  button.mini.blue:hover{background:rgba(56,189,248,.22)}
+  button.mini.blue:hover{background:rgba(56,189,248,.22);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.24)}
+  button.mini.blue:active{transform:translateY(0);box-shadow:0 1px 4px rgba(0,0,0,.18)}
   button.mini.danger{color:var(--err);border-color:var(--errbd);background:var(--errbg)}
-  button.mini.danger:hover{background:rgba(248,113,113,.2)}
+  button.mini.danger:hover{background:rgba(248,113,113,.2);transform:translateY(-2px);box-shadow:0 6px 14px rgba(248,113,113,.24)}
+  button.mini.danger:active{transform:translateY(0);box-shadow:0 1px 4px rgba(0,0,0,.18)}
   button.danger{background:linear-gradient(180deg,#f87171,#ef4444);border-color:#dc2626;color:#fff;font-weight:650}
-  button.danger:hover{background:linear-gradient(180deg,#fca5a5,#f87171)}
+  button.danger:hover{background:linear-gradient(180deg,#fca5a5,#f87171);transform:translateY(-2px);box-shadow:0 8px 18px rgba(248,113,113,.28)}
+  button.danger:active{transform:translateY(0);box-shadow:0 2px 6px rgba(248,113,113,.2)}
   .grow{flex:1}
 
   header{position:sticky;top:0;z-index:20;background:var(--hdr);
@@ -78,7 +86,8 @@
   .brand .sub{font-size:11.5px;color:var(--dim2);margin-top:-1px;white-space:nowrap}
   .seg{display:inline-flex;align-items:center;height:34px;padding:3px;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-sizing:border-box}
   .seg button{background:transparent;border:0;padding:0;width:26px;height:26px;border-radius:7px;font-size:12px;color:var(--dim);display:grid;place-items:center;line-height:1;box-sizing:border-box}
-  .seg button:hover{background:rgba(56,189,248,.12);color:#38bdf8;border-color:rgba(56,189,248,.35)}
+  .seg button:hover{background:rgba(56,189,248,.12);color:#38bdf8;border-color:rgba(56,189,248,.35);transform:translateY(-1px)}
+  .seg button:active{transform:translateY(0)}
   .seg button.on{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
 
   main{max-width:1240px;margin:0 auto;padding:20px 18px 60px}
@@ -146,8 +155,10 @@
   .cacts{display:flex;gap:8px;margin-top:10px}
   .cacts button{flex:1;height:32px;display:grid;place-items:center;padding:0;border-radius:9px;font-size:0}
   .cacts button svg{width:16px;height:16px;display:block}
-  .cacts button.del:hover{color:var(--err);border-color:var(--errbd);background:var(--errbg)}
-  .cacts button.copybtn:hover,.cacts button.renbtn:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12)}
+  .cacts button.del:hover{color:var(--err);border-color:var(--errbd);background:var(--errbg);transform:translateY(-2px);box-shadow:0 6px 14px rgba(248,113,113,.24)}
+  .cacts button.del:active{transform:translateY(0);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .cacts button.copybtn:hover,.cacts button.renbtn:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.24)}
+  .cacts button.copybtn:active,.cacts button.renbtn:active{transform:translateY(0);box-shadow:0 1px 4px rgba(0,0,0,.18)}
   .empty{padding:40px 16px;color:var(--dim2);font-size:13px;text-align:center;border:1px dashed var(--line);border-radius:16px}
 
   .mask{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:60;
@@ -162,7 +173,8 @@
   .murl{display:flex;gap:8px;align-items:center}
   .murl button.copyicon{flex:0 0 auto;width:56px;height:32px;padding:0;display:grid;place-items:center;border-radius:9px}
   .murl button.copyicon svg{width:16px;height:16px;display:block}
-  .murl button.copyicon:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12)}
+  .murl button.copyicon:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.24)}
+  .murl button.copyicon:active{transform:translateY(0);box-shadow:0 1px 4px rgba(0,0,0,.18)}
   .murl input{flex:1;font:inherit;font-size:12px;color:var(--dim);background:var(--input);
     border:1px solid var(--line);border-radius:9px;padding:7px 9px;outline:none;font-family:ui-monospace,Menlo,monospace}
   .murl .lbl{flex:0 0 auto;font-size:12px;color:var(--dim2);width:34px}
@@ -355,8 +367,8 @@
     <button class="modalx" id="copyX" title="关闭" aria-label="关闭">&times;</button>
     <div class="mname" id="copyName">复制链接</div>
     <div class="cact">
-      <button id="copyPub">公网</button>
-      <button id="copyLan">内网</button>
+      <button id="copyPub" class="bluehover">公网</button>
+      <button id="copyLan" class="bluehover">内网</button>
     </div>
   </div>
 </div>

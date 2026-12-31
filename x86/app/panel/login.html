@@ -26,8 +26,9 @@
     border-radius:11px;padding:11px 12px;outline:none;transition:border-color .18s,box-shadow .18s}
   input:focus{border-color:rgba(56,189,248,.6);box-shadow:0 0 0 3px rgba(56,189,248,.16)}
   button{margin-top:12px;width:100%;font:inherit;font-weight:650;color:#03202e;border:0;border-radius:11px;
-    padding:11px;background:linear-gradient(180deg,#38bdf8,#0ea5e9);cursor:pointer;transition:filter .15s}
-  button:hover{filter:brightness(1.06)}
+    padding:11px;background:linear-gradient(180deg,#38bdf8,#0ea5e9);cursor:pointer;transition:transform .15s,box-shadow .15s,filter .15s}
+  button:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 8px 18px rgba(56,189,248,.3)}
+  button:active{transform:translateY(0);box-shadow:0 2px 6px rgba(56,189,248,.2)}
   button:disabled{opacity:.6;cursor:default}
   #err{margin-top:10px;font-size:13px;color:var(--err);min-height:18px}
 </style>
