@@ -14,25 +14,25 @@ if find "$DIR" \( -name '__pycache__' -o -name '*.pyc' \) | grep -q .; then
     bad "存在 __pycache__ 或 .pyc"
 fi
 
-for f in bark.db settings.json public_domain.conf ports.conf aliases.json promo_seen bark.log panel.log; do
+for f in app.sock server.log panel.log panel.pid settings.json ports.conf gallery.conf auth.json access_password.txt info.log trash; do
     if find "$DIR" -name "$f" | grep -q .; then
         bad "存在运行数据文件: $f"
     fi
 done
 
-PATFILE="${BARK_PATTERNS_FILE:-$(dirname "$0")/.private-patterns}"
+PATFILE="${IMG_PATTERNS_FILE:-$(dirname "$0")/.private-patterns}"
 if [ -r "$PATFILE" ]; then
-    HITS=$(grep -rn -E -f "$PATFILE" "$DIR" --exclude='*.fpk' --exclude='*.tgz' --exclude='bark-server' 2>/dev/null | grep -v 'manifest' | head -20)
+    HITS=$(grep -rnI -E -f "$PATFILE" "$DIR" --exclude='*.fpk' --exclude='*.tgz' --exclude='ICON*' --exclude='*.png' 2>/dev/null | grep -v 'manifest' | grep -v 'github.com/baozhididi/Image-Server' | head -20)
     if [ -n "$HITS" ]; then
         say "  发现个人信息/环境痕迹:"
         say "$HITS"
         bad "源码里带个人信息或本机环境痕迹"
     fi
 else
-    say "  提示: 找不到私有词表 $PATFILE，已跳过个人信息检查（见 README）"
+    say "  提示: 未找到可选检查词表，已跳过个人信息检查"
 fi
 
-LEAK=$(grep -rn -E '([0-9]{1,3}\.){3}[0-9]{1,3}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}' "$DIR" --exclude='*.fpk' --exclude='*.tgz' --exclude='bark-server' 2>/dev/null | grep -v -E '127\.0\.0\.1|0\.0\.0\.0|8\.8\.8\.8|223\.5\.5\.5' | head -10)
+LEAK=$(grep -rnI -E '([0-9]{1,3}\.){3}[0-9]{1,3}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}' "$DIR" --exclude='*.fpk' --exclude='*.tgz' --exclude='ICON*' --exclude='*.png' 2>/dev/null | grep -v -E '127\.0\.0\.1|0\.0\.0\.0|8\.8\.8\.8|1\.1\.1\.1|223\.5\.5\.5|100\.100\.100\.100|10\.0\.0\.0/24|github\.com/baozhididi/Image-Server' | grep -v -E '<(path|circle|rect|g|svg|defs|sodipodi|linearGradient|radialGradient)' | head -10)
 if [ -n "$LEAK" ]; then
     say "  发现 IP / 邮箱 / token 类敏感串:"
     say "$LEAK"
@@ -40,7 +40,7 @@ if [ -n "$LEAK" ]; then
 fi
 
 CMT_PY=$(grep -rn -E '^\s*#|^[^#]*\s#' "$DIR" --include='*.py' --include='*.sh' 2>/dev/null | grep -v -E '^\S+:[0-9]+:\s*#!' | head -10)
-CMT_JS=$(grep -rn -E '//|/\*' "$DIR" --include='*.js' --include='*.html' --exclude='qrcode.min.js' 2>/dev/null | grep -v -E 'https?://|data:image|image/\*' | head -10)
+CMT_JS=$(grep -rn -E '//|/\*' "$DIR" --include='*.js' --include='*.html' 2>/dev/null | grep -v -E 'https?://|data:image|image/\*' | head -10)
 CMT=$(printf '%s\n%s' "$CMT_PY" "$CMT_JS" | grep -v '^$' | head -20)
 if [ -n "$CMT" ]; then
     say "  疑似注释，人工确认:"

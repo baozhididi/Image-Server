@@ -2,4 +2,14 @@
 __pycache__/
 *.pyc
 *.log
+*.sock
+*.pid
 .private-patterns
+
+# 运行数据不入库
+auth.json
+access_password.txt
+gallery.conf
+ports.conf
+settings.json
+trash/
