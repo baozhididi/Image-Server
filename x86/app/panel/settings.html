@@ -31,16 +31,17 @@
     font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
     transition:background .25s,color .25s;-webkit-font-smoothing:antialiased}
   button{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);
-    padding:8px 12px;border-radius:11px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+    padding:8px 12px;border-radius:11px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.16);
+    transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
   button:hover{background:var(--hover);border-color:#2c3947}
   html[data-theme="light"] button:hover{border-color:#c9d5e2}
   button:active{transform:translateY(1px)}
   button:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
   button.icon{padding:0;width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
-  button.icon.bluehover:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 8px 18px rgba(56,189,248,.22)}
-  button.icon.bluehover:active{transform:translateY(0);box-shadow:0 2px 6px rgba(56,189,248,.18)}
-  button.bluehover:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 8px 18px rgba(56,189,248,.22)}
-  button.bluehover:active{transform:translateY(0);box-shadow:0 2px 6px rgba(56,189,248,.18)}
+  button.icon.bluehover:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.28)}
+  button.icon.bluehover:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  button.bluehover:hover{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.28)}
+  button.bluehover:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.2)}
 
   header{position:sticky;top:0;z-index:20;background:var(--hdr);
     backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);
