@@ -105,12 +105,16 @@ def init_auth():
             os.remove(os.path.join(os.path.dirname(path), "access_password.txt"))
         except OSError:
             pass
-        if not _check_stored_password(pw, data):
+        # 向导值未变化时不重设密码，保留用户在设置页修改的密码
+        wizard_check = hashlib.sha256(pw.encode("utf-8")).hexdigest()
+        if data.get("wizard_check") != wizard_check:
             salt = secrets.token_bytes(16)
             data["salt"] = salt.hex()
             data["iterations"] = PBKDF2_ITER
             data["hash"] = _password_hash(pw, salt, PBKDF2_ITER)
             data["session_secret"] = secrets.token_hex(32)
+            data["pw_source"] = "wizard"
+            data["wizard_check"] = wizard_check
             changed = True
     if not data.get("hash") or not data.get("salt"):
         generated = secrets.token_urlsafe(12)
@@ -119,6 +123,7 @@ def init_auth():
         data["iterations"] = PBKDF2_ITER
         data["hash"] = _password_hash(generated, salt, PBKDF2_ITER)
         data["session_secret"] = secrets.token_hex(32)
+        data["pw_source"] = "generated"
         changed = True
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -159,6 +164,33 @@ def verify_password(password):
     with AUTH_LOCK:
         data = dict(AUTH)
     return bool(password) and _check_stored_password(password, data)
+
+
+def change_password(current, new):
+    with AUTH_LOCK:
+        data = dict(AUTH)
+    if not _check_stored_password(current or "", data):
+        return False, "当前密码不对"
+    new = str(new or "")
+    if len(new) < 6:
+        return False, "新密码至少 6 位"
+    salt = secrets.token_bytes(16)
+    data["salt"] = salt.hex()
+    data["iterations"] = PBKDF2_ITER
+    data["hash"] = _password_hash(new, salt, PBKDF2_ITER)
+    data["session_secret"] = secrets.token_hex(32)
+    data["pw_source"] = "settings"
+    try:
+        os.remove(os.path.join(os.path.dirname(_auth_path()), "access_password.txt"))
+    except OSError:
+        pass
+    _write_auth_file(_auth_path(), data)
+    with AUTH_LOCK:
+        AUTH.clear()
+        AUTH.update(data)
+        AUTH["token"] = hmac.new(data["session_secret"].encode(), b"image-panel-session",
+                                 hashlib.sha256).hexdigest()
+    return True, ""
 
 
 def revoke_sessions():
@@ -534,6 +566,8 @@ class PanelHandler(Base):
             return self._file("index.html")
         if path in ("/trash", "/trash/"):
             return self._file("trash.html")
+        if path in ("/settings", "/settings/"):
+            return self._file("settings.html")
         if path == "/api/list":
             files = list_files()
             total = sum(f["size"] for f in files)
@@ -626,6 +660,14 @@ class PanelHandler(Base):
                 saved.append(os.path.basename(dest))
             return self._send(200, {"saved": saved, "skipped": skipped})
         body = self._json()
+        if path == "/api/password":
+            ok, err = change_password(str(body.get("current") or ""),
+                                      str(body.get("new_password") or ""))
+            if not ok:
+                time.sleep(0.3)
+                return self._send(403, {"error": err})
+            return self._send(200, {"ok": True}, headers={
+                "Set-Cookie": f"{COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"})
         if path == "/api/rename":
             old = safe_name(body.get("old"))
             new = safe_name(body.get("new"))
