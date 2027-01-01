@@ -72,6 +72,7 @@ Image Server 把 NAS 上的一個圖片目錄變成小型圖庫：一個埠號�
 **其他**
 
 - 桌面入口走統一閘道 `/app/com-image-server`
+- 應用中心與介面圖示統一為 1024×1024 高畫質版本，手機端圖示清晰不模糊
 - 安裝精靈：存取密碼、圖庫埠號、面板埠號、圖庫目錄、可選 Cloudflare Tunnel 網域
 - 應用設定儲存後自動重啟；圖庫目錄無法讀取時提示檢查目錄存取權限
 
@@ -115,13 +116,13 @@ fnOS 應用 Image Server
 ```
 x86/（或 arm/）
 ├── manifest                # fnOS 應用清單（platform = x86 / arm）
-├── ICON.PNG / ICON_256.PNG # 應用圖示
+├── ICON.PNG / ICON_256.PNG # 應用圖示（1024×1024 高畫質）
 ├── cmd/                    # 生命週期腳本（start / stop / restart / status）
 ├── wizard/                 # 安裝 / 設定 / 升級精靈
 ├── config/                 # 權限與資源設定
 └── app/
-    ├── panel/              # 圖庫服務 + 管理面板（Python 標準函式庫，單一行程）
-    └── ui/                 # 桌面入口資源
+    ├── panel/              # 圖庫服務 + 管理面板（Python 標準函式庫，單一行程，含 1024×1024 面板圖示）
+    └── ui/                 # 桌面入口資源（含 1024×1024 圖示）
 ```
 
 ## 安裝

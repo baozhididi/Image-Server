@@ -72,6 +72,7 @@ Image Server turns an image folder on your NAS into a small image library: one p
 **Other**
 
 - Desktop entry through the fnOS gateway at `/app/com-image-server`
+- App Center and UI icons use unified 1024×1024 HD artwork, sharp on mobile
 - Install wizard: access password, gallery port, panel port, gallery directory, optional Cloudflare Tunnel domain
 - The app restarts automatically after app settings are saved; if the gallery directory is unreadable, the panel prompts you to check its permissions
 
@@ -115,13 +116,13 @@ One architecture directory (`x86/` or `arm/`):
 ```
 x86/ (or arm/)
 ├── manifest                # fnOS app manifest (platform = x86 / arm)
-├── ICON.PNG / ICON_256.PNG # app icons
+├── ICON.PNG / ICON_256.PNG # app icons (1024×1024 HD)
 ├── cmd/                    # lifecycle scripts (start / stop / restart / status)
 ├── wizard/                 # install / config / upgrade wizards
 ├── config/                 # privilege and resource config
 └── app/
-    ├── panel/              # gallery server + admin panel (Python stdlib, single process)
-    └── ui/                 # desktop entry assets
+    ├── panel/              # gallery server + admin panel (Python stdlib, single process, with 1024×1024 panel icon)
+    └── ui/                 # desktop entry assets (with 1024×1024 icons)
 ```
 
 ## Installation

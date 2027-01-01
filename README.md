@@ -72,6 +72,7 @@ Image Server 把 NAS 上的一个图片目录变成一个小图库：一个端�
 **其它**
 
 - 桌面入口走统一网关 `/app/com-image-server`
+- 应用中心与界面图标为 1024×1024 高清版本，手机端图标清晰不模糊
 - 安装向导：访问密码、图库端口、面板端口、图库目录、可选 Cloudflare Tunnel 域名
 - 应用设置保存后自动重启；图库目录不可读时提示检查目录访问权限
 
@@ -115,13 +116,13 @@ fnOS 应用 Image Server
 ```
 x86/（或 arm/）
 ├── manifest                # fnOS 应用清单（platform = x86 / arm）
-├── ICON.PNG / ICON_256.PNG # 应用图标
+├── ICON.PNG / ICON_256.PNG # 应用图标（1024×1024 高清）
 ├── cmd/                    # 生命周期脚本（start / stop / restart / status）
 ├── wizard/                 # 安装 / 配置 / 升级向导
 ├── config/                 # 权限与资源配置
 └── app/
-    ├── panel/              # 图库服务 + 管理面板（Python 标准库，单进程）
-    └── ui/                 # 桌面入口资源
+    ├── panel/              # 图库服务 + 管理面板（Python 标准库，单进程，含 1024×1024 面板图标）
+    └── ui/                 # 桌面入口资源（含 1024×1024 图标）
 ```
 
 ## 安装

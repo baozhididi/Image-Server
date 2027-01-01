@@ -1,7 +1,7 @@
 appname               = com.image.server
 version               = 1.0.2
 display_name          = Image Server
-desc                  = 自托管图片库与本地管理面板，原生运行。支持图片浏览、搜索、上传、改名和删除，并提供静态图库直链访问。
+desc                  = 自托管图片库与本地管理面板，原生运行，配备 1024×1024 高清图标。支持图片浏览、搜索、上传、改名和删除，并提供静态图库直链访问。
 platform              = x86
 source                = thirdparty
 maintainer            = TAKEO
@@ -15,4 +15,4 @@ service_port          = ${wizard_gallery_port},${wizard_panel_port}
 checkport             = true
 ctl_stop              = true
 disable_authorization_path = true
-changelog             = 新增访问密码登录、设置页修改密码与图库访问令牌鉴权，加强文件访问权限校验。
+changelog             = 图标优化：应用中心与界面图标统一升级为 1024×1024 高清版本，修复手机端图标模糊。
